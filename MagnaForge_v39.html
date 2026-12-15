@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MagnaForge v3.9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#e7eef5;font:15px system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}h1{letter-spacing:4px;margin:0;font-size:25px}
+.sub,p,.hint{color:#aabac8}.sub{font-size:12px;margin:4px 0 14px}
+canvas{display:block;width:100%;height:auto;background:#263747;border-radius:10px;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}
+.stat,.panel{background:#223343;border:1px solid #344a5d;border-radius:8px;padding:10px}
+.stat small{display:block;color:#aabac8;font-size:10px}.stat b{font-size:18px}
+h2{font-size:13px;letter-spacing:1px;margin:16px 0 8px}
+.palette{display:flex;gap:8px;flex-wrap:wrap}.mag{min-width:88px;padding:10px;background:#34495e;color:white;border:1px solid #647b90;border-radius:8px;cursor:grab;touch-action:none}
+.mag:active{cursor:grabbing}.mag:disabled{opacity:.35;cursor:not-allowed}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+button{background:#34495e;color:#eef5fb;border:1px solid #647b90;border-radius:8px;padding:12px;font-weight:600;cursor:pointer;touch-action:none}
+button.active{background:#236c65;border-color:#63c9ad}
+input{width:100%;accent-color:#63c9ad}
+#msg{background:#223343;border-radius:8px;padding:11px;min-height:44px;margin-top:10px;line-height:1.45}
+.meter{height:7px;background:#344250;border-radius:6px;overflow:hidden;margin-top:6px}.meter>div{height:100%;background:#63c9ad}
+.hint{font-size:12px;line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+@media(max-width:520px){main{padding:10px}.stats{grid-template-columns:repeat(2,1fr)}.controls button{padding:13px 5px;font-size:12px}}
+
+[hidden]{display:none!important}main{max-width:1400px;height:100dvh;padding:8px;display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}header{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}header h1{font-size:19px}header .sub{margin:0}#playfield{min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}canvas{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;aspect-ratio:9/5}aside{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:7px}.stats{grid-template-columns:repeat(2,1fr);margin:0;gap:3px}.stat{padding:4px}.stat b{font-size:12px}.stat small{font-size:9px}h2{margin:3px 0;font-size:11px}.hint{display:none}.palette{gap:4px}.mag{min-width:0;padding:7px;font-size:12px}button{padding:8px;font-size:12px}.controls{margin:0;gap:4px}#mag{grid-column:span 2;background:#394e63}#mag.active{background:#237c58}#msg{grid-column:1/-1;margin:0;padding:6px;min-height:32px;font-size:12px}#assemblyStatus{font-size:11px;margin:4px 0}#power{margin:0}#powerText{font-size:12px;margin:0} @media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto}aside{overflow:visible;gap:4px}.stats{grid-template-columns:repeat(4,1fr)}.controls{grid-template-columns:repeat(4,1fr)}#mag{grid-column:span 2}header h1{font-size:15px}header .sub{display:none}header select{max-width:220px!important}#playfield{min-height:0}.stat b{font-size:10px}}
+#menu{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#30485a,#101923 65%)}.menu-inner{width:min(1000px,100%)}.menu-inner h1{font-size:clamp(32px,7vw,60px);letter-spacing:5px}.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}.mode-card{text-align:left;padding:24px;background:#223343;border:1px solid #526b7e;min-height:190px}.mode-card:hover,.mode-card:focus-visible{border-color:#63c9ad;background:#294354}.mode-card strong{display:block;font-size:23px;margin:12px 0}.mode-card span{display:block;color:#b6c8d6;font-size:14px;line-height:1.5}.mode-card small{color:#83d7bb;letter-spacing:1px}.mode-card svg{width:100%;height:85px}#backMenu{margin-left:auto}@media(max-width:560px){.mode-grid{grid-template-columns:1fr}.mode-card{min-height:0;padding:16px}.mode-card svg{height:55px}}</style>
+</head>
+<body><section id="menu"><div class="menu-inner"><div class="sub">PHYSICS-BASED ENGINEERING PUZZLES · v3.9</div><h1>MAGNAFORGE</h1><p>Build your magnetic lifting system. Master gravity. Deliver the cargo.</p><div class="mode-grid"><button class="mode-card" id="classicMode"><svg viewBox="0 0 220 85" fill="none" stroke="#8da7b9" stroke-width="4"><path d="M20 75V8H200V75M65 25H155M110 8V25M80 25V40M140 25V40"/><rect x="65" y="40" width="90" height="18" fill="#8da7b9"/><path d="M155 62V78H195V62" stroke="#63c9ad"/></svg><small>8 CHALLENGES</small><strong>Classic lifting</strong><span>Lift preassembled cargo and navigate solid vessels of different shapes.</span></button><button class="mode-card" id="assemblyModeButton"><svg viewBox="0 0 220 85" fill="none" stroke="#8da7b9" stroke-width="4"><path d="M20 75V8H200V75M65 25H155M110 8V25M130 25V40"/><rect x="110" y="40" width="40" height="20" fill="#8da7b9"/><rect x="55" y="60" width="40" height="20" fill="#8da7b9"/><path d="M105 70H98" stroke="#63c9ad"/></svg><small>1 CHALLENGE · EXPERIMENTAL</small><strong>Magnetic assembly</strong><span>Pick up missing components with the crane, connect them, then deliver the complete load.</span></button><button class="mode-card" id="movableMode"><svg viewBox="0 0 220 85" fill="none" stroke="#8da7b9" stroke-width="4"><path d="M20 75V8H200V75M110 8V25M55 25H165M65 25V50M155 25V50"/><rect x="45" y="50" width="130" height="12" fill="#8da7b9"/><rect x="45" y="25" width="130" height="8" fill="#8da7b9"/><circle cx="110" cy="41" r="9" fill="#d9a64c" stroke="none"/></svg><small>1 CHALLENGE · BALANCE</small><strong>Movable body</strong><span>Carry the ball safely, then tip it into the basket. Only the ball needs to arrive.</span></button></div></div></section><main id="game" hidden>
+<header><h1>MAGNAFORGE</h1><div class="sub">v3.9 / ASSEMBLY CHALLENGES</div>
+<div><label for="levelSelect">Choose challenge: </label><select id="levelSelect" style="padding:8px;max-width:100%"></select></div><button id="hintToggle" aria-pressed="false">Reveal hint · −20</button><span id="credits">100 credits available</span><button id="backMenu">Main menu</button></header>
+<div id="playfield"><canvas id="scene" width="900" height="500" aria-label="Magnetic crane lifting challenge"></canvas></div><aside>
+<div class="stats">
+<div class="stat"><small>VESSEL / LEVEL</small><b id="stageName">01 · RECTANGLE</b></div>
+<div class="stat"><small>LOAD MASS</small><b id="loadMass">240 kg</b></div>
+<div class="stat"><small>LIFT PROFILE</small><b id="profile">—</b></div>
+<div class="stat"><small>TOTAL CAPACITY</small><b id="cap">0 kg</b></div>
+<div class="stat"><small>CONTACT CAPACITY</small><b id="effective">0 kg</b><small id="contactCount">0 engaged</small></div><div class="stat"><small>BATTERY</small><b id="energy">100%</b></div>
+<div class="stat"><small>MAGNETS / BUDGET</small><b id="count">0 / 5</b></div>
+</div>
+<section id="assemblyPanel" hidden><h2>00 / ASSEMBLE THE CARGO</h2><p class="hint">Lift either piece using magnets above it. Bring their edges together, release, then place connectors across the seam.</p><div class="palette"><button class="mag" id="joint1">＋ Connector 1</button><button class="mag" id="joint2">＋ Connector 2</button></div><p id="assemblyStatus"></p></section><h2>01 / PLACE YOUR MAGNETS</h2>
+<p class="hint">Place magnets on the crane beam. When magnets attach to one side of the cargo, that point becomes its suspension point: the load hangs and swings freely under gravity. Spread magnets across the centre for a more level hang.</p>
+<div class="palette" id="palette">
+<button class="mag" data-new="1">＋ Magnet 1</button><button class="mag" data-new="1">＋ Magnet 2</button><button class="mag" data-new="1">＋ Magnet 3</button><button class="mag" data-new="1">＋ Magnet 4</button><button class="mag" data-new="1">＋ Magnet 5</button>
+</div>
+<p id="powerText">Magnet power: <b id="powerLabel">100%</b></p><input id="power" type="range" min="25" max="100" step="5" value="100">
+<div class="meter"><div id="meter" style="width:0%"></div></div>
+<h2>02 / OPERATE THE CRANE</h2><div id="shiftPanel" hidden><label for="shiftGauge">Magnet shift · <span id="shiftValue">0</span></label><input id="shiftGauge" type="range" min="-35" max="35" value="0" step="1" style="width:100%"><button id="shiftCenter">Center shift</button></div>
+<div class="controls">
+<button id="left">◀ Left</button><button id="up">▲ Raise</button><button id="right">Right ▶</button>
+<button id="reset">Restart</button><button id="retry" hidden>Retry mission ↻</button><button id="nextLevel" disabled>Next vessel →</button><button id="down">▼ Lower</button><button id="mag">Magnet OFF</button>
+</div>
+</aside><div id="msg" role="status">Drag magnets from the tray onto the lifting beam. Then lower the beam and switch the magnets on.</div>
+<p class="hint">Use the four direction buttons to move the crane. Lower the magnets close to the cargo and switch them ON. Magnet placement determines which side lifts: cluster magnets on the left or right to tilt the cargo. Carry it to the green vessel, lower it and switch OFF.</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
+const W=900,H=500,beamHalf=105,goal={x:745};
+const stages=[
+ {name:'Rectangular vessel',walls:[[650,345,650,405],[650,405,840,405],[840,405,840,345]],load:'block',mass:240},
+ {name:'Wide trapezoid',walls:[[610,300,650,405],[650,405,840,405],[840,405,880,300]],top:300,load:'beam',mass:260},
+ {name:'Narrow V vessel',walls:[[605,280,665,405],[665,405,825,405],[825,405,885,280]],top:280,load:'block',mass:240},
+ {name:'Hexagonal hopper',walls:[[650,345,675,375],[675,375,675,405],[675,405,815,405],[815,405,815,375],[815,375,840,345]],load:'chunk',mass:280},
+ {name:'Offset narrow-neck vessel',walls:[[650,345,680,365],[680,365,670,405],[670,405,820,405],[820,405,810,365],[810,365,840,345]],load:'chunk',mass:300},
+ {name:'Vertical shaft',walls:[[710,275,710,405],[710,405,780,405],[780,405,780,275]],load:'slender',mass:180,top:275},
+ {name:'Tapered shaft',walls:[[705,270,715,405],[715,405,775,405],[775,405,785,270]],load:'diamond',mass:180,top:270},
+ {name:'Precision cradle',walls:[[670,325,690,405],[690,405,800,405],[800,405,820,325]],load:'wedge',mass:240,top:325},
+ {name:'Assembly / two-piece block',walls:[[635,345,635,405],[635,405,855,405],[855,405,855,345]],load:'block',mass:240,assembly:true},
+ {name:'Ball delivery',walls:[[625,325,625,405],[625,405,865,405],[865,405,865,325]],top:325,load:'beam',mass:240,movable:true}
+];
+let stageIndex=0, mode=null;
+const modeIndices=()=>stages.map((s,i)=>i).filter(i=>mode==='movable'?!!stages[i].movable:mode==='assembly'?!!stages[i].assembly:!stages[i].assembly&&!stages[i].movable);
+let bodies=[], heldBodies=[], detachedJoints=[], overloadStart=null;
+function detachJoints(reason){const x=(bodies[0].x+bodies[1].x)/2,y=(bodies[0].y+bodies[1].y)/2;for(const j of joints)detachedJoints.push({x,y:y+j.y,vy:-35,t:0});joints=[];msg(reason);}
+let deliveryAttempt=false, assemblyFailureReason="";
+let pieceHeld=false,pieceGrip=0,pieceVy=0;
+let piece={x:330,y:397},joined=false,joints=[],assemblyDrag=null,broken=false,breakPose=null;
+let ballU=0,ballSpeed=0,ballLost=false,ballX=0,ballY=0,ballVX=0,ballVY=0,previousPlatformVX=0,ballRest=0;
+const movableMode=()=>!!stages[stageIndex].movable;
+const assemblyMode=()=>!!stages[stageIndex].assembly;
+const ready=()=>!assemblyMode()||(joined&&joints.length>0&&!broken);
+function assemblyReset(){deliveryAttempt=false;assemblyFailureReason="";overloadStart=null;detachedJoints=[];bodies=[{x:141,y:397,vy:0},{x:330,y:397,vy:0}];heldBodies=[];pieceHeld=false;pieceGrip=0;pieceVy=0;piece={x:330,y:397};joined=false;joints=[];assemblyDrag=null;broken=false;breakPose=null;}
+function assemblyUI(){ $('assemblyPanel').hidden=!assemblyMode(); if(!assemblyMode())return; $('assemblyStatus').textContent=joined?`Joint capacity: ${joints.length*85} kg · ${joints.length}/2 connectors`:'Lift either component and bring their edges together.'; for(let i=1;i<=2;i++)$('joint'+i).disabled=!joined||heldBodies.length>0||joints.some(j=>j.id===i); }
+function bodyContacts(b){return magnets.filter(m=>Math.abs(craneX+m.x-b.x)<34&&Math.abs(craneY+33-(b.y-23))<19);}
+function assemblyStep(dt,oldPose){
+ const cap=95*power/100;
+ if(!on){if(heldBodies.length===2&&joined&&joints.length)deliveryAttempt=true;heldBodies=[];overloadStart=null;}else if(heldBodies.length){
+ const supported=heldBodies.filter(b=>b.count*cap>=120);
+ const deficit=heldBodies.reduce((n,b)=>n+Math.max(0,120-b.count*cap),0);
+ const total=heldBodies.reduce((n,b)=>n+b.count*cap,0);
+ if(overloadStart===null&&(total<120*heldBodies.length||deficit>joints.length*85)){if(joints.length&&deficit>joints.length*85){detachJoints('Connector overloaded: 85 kg per connector. Reusable after separation.');}heldBodies=supported;}
+ }
+ if(on&&!heldBodies.length){
+ const counts=bodies.map(b=>bodyContacts(b).length), direct=bodies.filter((b,i)=>counts[i]*cap>=120);
+ if(joined&&joints.length&&direct.length===1){
+ const other=bodies.find(b=>b!==direct[0]); const need=Math.max(0,120-counts[bodies.indexOf(other)]*cap);
+ if(joints.length*85<need&&(counts[0]+counts[1])*cap>=240){overloadStart=other.y;direct.push(other);}
+ else if(joints.length*85<need){detachJoints('Connector overloaded: insufficient lifting capacity.');}
+ else if((counts[0]+counts[1])*cap>=240){direct.push(other);}
+ }
+ if(direct.length){heldBodies=direct;for(const b of direct){b.dx=b.x-craneX;b.dy=b.y-craneY;b.count=counts[bodies.indexOf(b)];b.indirect=b.count*cap<120;b.vy=0;}if(direct.length===1&&joints.length){detachJoints('Connection released; one component secured.');}else if(direct.length===2)msg(overloadStart!==null?'WARNING: Joint overloaded — lift slowly.':'Both components secured.');else if(!detachedJoints.some(j=>j.t<0.2))msg('Individual component secured.');}
+ }
+ const poly=(x,y)=>[{x:x-34,y:y-23},{x:x+34,y:y-23},{x:x+34,y:y+23},{x:x-34,y:y+23}];
+ const overlap=(x,y,b)=>Math.abs(x-b.x)<67.9&&Math.abs(y-b.y)<45.9;
+ const blockedAt=(x,y)=>x<34||x>866||y+23>420.1||vesselWalls().some(w=>wallOverlap(poly(x,y),w));
+ if(heldBodies.length){const poses=heldBodies.map(b=>({b,x:craneX+b.dx,y:craneY+b.dy}));if(poses.some(p=>blockedAt(p.x,p.y)||bodies.some(b=>!heldBodies.includes(b)&&overlap(p.x,p.y,b)))){craneX=oldPose.cx;craneY=oldPose.cy;}else for(const p of poses){p.b.x=p.x;p.b.y=p.y;}}
+ if(overloadStart!==null&&heldBodies.length===2){const unsupported=heldBodies.find(b=>b.count*cap<120);if(!unsupported){overloadStart=null;}else if(overloadStart-unsupported.y>=18){detachJoints('JOINT DETACHED: unsupported component falling.');heldBodies=heldBodies.filter(b=>b.count*cap>=120);unsupported.vy=0;overloadStart=null;}}
+ for(const b of bodies.filter(b=>!heldBodies.includes(b))){b.vy+=470*dt;let floor=(b.x-34>=644&&b.x+34<=846&&b.y<=374)?373.4:397;let ny=Math.min(floor,b.y+b.vy*dt);if(blockedAt(b.x,ny)||bodies.some(o=>o!==b&&overlap(b.x,ny,o))){b.vy=0;}else{b.y=ny;if(ny===floor)b.vy=0;}}
+ const [a,b]=bodies;joined=Math.abs(Math.abs(a.x-b.x)-68)<4&&Math.abs(a.y-b.y)<4;
+ if(!joined&&joints.length)detachJoints('Components separated; connector detached.');
+ for(const j of detachedJoints){j.t+=dt;j.vy+=470*dt;j.y=Math.min(414,j.y+j.vy*dt);if(j.y===414)j.vy=0;}detachedJoints=detachedJoints.filter(j=>j.t<4);
+ if(joined&&!heldBodies.length&&!on&&joints.length>=1&&bodies.every(b=>b.x-34>=644&&b.x+34<=846&&Math.abs(b.y-373.4)<0.2&&Math.abs(b.vy)<1)){won=true;msg('Mission complete! Assembled cargo delivered.');}
+ if(!won){
+ const inVessel=b=>b.x-34>=644&&b.x+34<=846&&Math.abs(b.y-373.4)<0.2;
+ const still=bodies.every(b=>Math.abs(b.vy)<1);
+ if(heldBodies.length){restTime=0;dropTime=0;}
+ else if(deliveryAttempt||bodies.every(inVessel)){
+ dropTime+=dt;restTime=still?restTime+dt:0;
+ if(restTime>1.25||dropTime>15){failed=true;on=false;keys={};assemblyFailureReason=bodies.every(inVessel)?'Cargo is not connected or aligned.':'Complete assembly did not reach the vessel.';msg('Mission failed: '+assemblyFailureReason+' Select Retry mission.');}
+ }
+ if(energy<=0&&!failed){failed=true;on=false;keys={};assemblyFailureReason='Battery depleted before delivery.';msg('Mission failed: '+assemblyFailureReason);}
+ }
+}
+
+
+let gripY=23, securedCount=0, hintsOn=false, hintCount=0, hintSlots=[];
+function missionCredits(){return Math.max(0,100-20*hintCount);}
+function hintLimit(){return movableMode()?3:1;}
+$('hintToggle').onclick=()=>{if(won||failed||hintCount>=hintLimit())return;hintCount++;hintsOn=true;if(movableMode()){hintSlots=[0,-48,48].slice(0,hintCount);msg('Position a magnet on each glowing marker. Centre the crane over the cargo and use full power.');}else msg('Lifting assistance revealed.');ui();};
+function loadVertices(){
+ const shapes={block:[[-68,-23],[68,-23],[68,23],[-68,23]],
+ beam:[[-82,-15],[82,-15],[82,15],[-82,15]],
+ slender:[[-55,-8],[55,-8],[55,8],[-55,8]],
+ diamond:[[-55,0],[-28,-12],[28,-12],[55,0],[28,12],[-28,12]],
+ wedge:[[-48,-22],[48,-22],[35,22],[-35,22]],
+ chunk:[[-42,-19],[32,-19],[52,-4],[38,19],[-38,19],[-52,-4]]};
+ return movableMode()?[[-82,-28],[82,-28],[82,28],[-82,28]]:shapes[stages[stageIndex].load];
+}
+function worldVertices(){
+ const c=Math.cos(loadAngle),sn=Math.sin(loadAngle);
+ return loadVertices().map(([x,y])=>({x:loadX+x*c-y*sn,y:loadY+5+x*sn+y*c}));
+}
+function vesselWalls(){return stages[stageIndex].walls;}
+function wallOverlap(poly,wall){
+ const [ax,ay,bx,by]=wall, len=Math.hypot(bx-ax,by-ay),tx=(bx-ax)/len,ty=(by-ay)/len,nx=-ty,ny=tx,r=8.5;
+ const box=[{x:ax-r*tx+r*nx,y:ay-r*ty+r*ny},{x:bx+r*tx+r*nx,y:by+r*ty+r*ny},{x:bx+r*tx-r*nx,y:by+r*ty-r*ny},{x:ax-r*tx-r*nx,y:ay-r*ty-r*ny}];
+ for(const shape of [poly,box])for(let i=0;i<shape.length;i++){
+ const a=shape[i],b=shape[(i+1)%shape.length],x=b.y-a.y,y=a.x-b.x;
+ const p=poly.map(v=>v.x*x+v.y*y),q=box.map(v=>v.x*x+v.y*y);
+ if(Math.max(...p)<=Math.min(...q)||Math.max(...q)<=Math.min(...p))return false;
+ }return true;
+}
+function blocked(){return vesselWalls().some(w=>wallOverlap(worldVertices(),w));}
+function collideWithVessel(){
+ let hit=false;
+ for(let k=0;k<4;k++)for(const [ax,ay,bx,by] of vesselWalls()){
+ const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy), tx=dx/len,ty=dy/len;
+ let nx=-ty,ny=tx; if((loadX-ax)*nx+(loadY+5-ay)*ny<0){nx=-nx;ny=-ny;}
+ const verts=worldVertices(); let deepest=null;
+ for(const v of verts){const along=(v.x-ax)*tx+(v.y-ay)*ty, d=(v.x-ax)*nx+(v.y-ay)*ny;
+ if(along>=-5&&along<=len+5&&d<8.5&&d>-24&&(!deepest||d<deepest.d))deepest={...v,d};}
+ if(!deepest)continue;
+ const rX=deepest.x-loadX,rY=deepest.y-loadY-5, cross=rX*ny-rY*nx;
+ loadX+=nx*(8.5-deepest.d);loadY+=ny*(8.5-deepest.d);
+ const vn=vx*nx+vy*ny+angularVelocity*cross;
+ if(vn<0){const I=1800,j=-1.12*vn/(1+cross*cross/I);vx+=j*nx;vy+=j*ny;angularVelocity+=j*cross/I;}
+ if(Math.abs(ny)>.7){vx*=.85;angularVelocity*=.8;} hit=true;
+ }return hit;
+}
+
+let magnets=[],power=100,craneX=175,craneY=185,loadX=175,loadY=390,vy=0,vx=0,attached=false,on=false,energy=100,won=false,failed=false,hasLifted=false,restTime=0,dropTime=0,keys={},drag=null,offset=0,loadAngle=0,angularVelocity=0,attachmentOffset=0,beamAttachOffset=0,liftSide='—',last=performance.now();
+const capacity=()=>magnets.length*95*power/100;
+const center=()=>magnets.length?magnets.reduce((a,m)=>a+m.x,0)/magnets.length:0;
+const balanceError=()=>magnets.length?Math.abs(center()):999;
+function msg(s){$('msg').textContent=s}
+function contactInfo(){
+   const verts=worldVertices();
+   function surfaceAt(x){const ys=[];for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length];if(x>=Math.min(a.x,b.x)&&x<=Math.max(a.x,b.x)&&Math.abs(b.x-a.x)>1e-6)ys.push(a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x));}return ys.length?Math.min(...ys):Infinity;}
+   return {surfaceAt, engaged:magnets.filter(m=>Math.abs(craneY+33-surfaceAt(craneX+m.x))<19)};
+
+}
+function pieceContacts(){return magnets.filter(m=>Math.abs(craneX+m.x-piece.x)<=34&&Math.abs(craneY+33-(piece.y-23))<19);}
+function ui(){
+ $('shiftPanel').hidden=!movableMode();$('shiftGauge').disabled=!attached||ballLost||won||failed;$('shiftCenter').disabled=$('shiftGauge').disabled;
+ $('hintToggle').textContent=hintCount>=hintLimit()?'All hints revealed':`Reveal hint (${hintCount}/${hintLimit()}) · −20`; $('hintToggle').disabled=won||failed||hintCount>=hintLimit();$('hintToggle').setAttribute("aria-pressed",String(hintsOn));$('credits').textContent=missionCredits()+" credits "+(won?"earned":"available");$('effective').parentElement.hidden=!hintsOn||movableMode();$('meter').parentElement.hidden=!hintsOn||movableMode();
+ assemblyUI();
+ $('retry').hidden=!failed; $('mag').disabled=failed||won;
+ const n=assemblyMode()? (heldBodies.length?heldBodies.reduce((n,b)=>n+b.count,0):bodies.reduce((n,b)=>n+bodyContacts(b).length,0)):pieceHeld?securedCount:assemblyMode()&&!joined?pieceContacts().length:attached?securedCount:contactInfo().engaged.length; const effective=n*95*power/100;
+ $("effective").textContent=effective.toFixed(1)+" kg"; $("contactCount").textContent=n+" / "+magnets.length+" in reach"+(on?"":" · OFF");
+ $("stageName").textContent=(stageIndex+1)+" · "+stages[stageIndex].name; $("loadMass").textContent=(assemblyMode()&&!joined?120:stages[stageIndex].mass)+" kg"; $("nextLevel").disabled=!won||modeIndices().indexOf(stageIndex)>=modeIndices().length-1;
+ $('cap').textContent=capacity().toFixed(1)+' kg';$('energy').textContent=Math.round(energy)+'%';
+ $('count').textContent=magnets.length+' / 5';$('profile').textContent=attached?liftSide:(magnets.length?(Math.abs(center())<12?'LEVEL':center()<0?'LEFT BIAS':'RIGHT BIAS'):'—');$('powerLabel').textContent=power+'%';
+ $('meter').style.width=Math.min(100,effective/(assemblyMode()&&!joined?120:stages[stageIndex].mass)*100)+'%';
+ $('meter').style.background=effective>=(assemblyMode()&&!joined?120:stages[stageIndex].mass)?'#63c9ad':'#e4a45c';
+ $('mag').textContent=on?'Magnet ON':'Magnet OFF';$('mag').classList.toggle('active',on);
+ [...$('palette').children].forEach(b=>b.disabled=magnets.length>=5);
+}
+let shiftApplied=0;
+function reset(){shiftApplied=0;$('shiftGauge').value=0;$('shiftValue').textContent=0;hintsOn=false;hintCount=0;hintSlots=[];assemblyReset();ballU=0;ballSpeed=0;ballLost=false;ballRest=0;previousPlatformVX=0;failed=false;hasLifted=false;restTime=0;dropTime=0;securedCount=0;magnets=[];$('palette').querySelectorAll('button').forEach(b=>b.style.display='');power=100;craneX=175;craneY=185;loadX=175;loadY=415-Math.max(...loadVertices().map(v=>v[1]));vx=0;vy=0;loadAngle=0;angularVelocity=0;attachmentOffset=0;beamAttachOffset=0;liftSide='—';attached=false;on=false;energy=100;won=false;keys={};drag=null;$('power').value=100;msg('Drag magnets from the tray onto the lifting beam.');ui();}
+const selector=$('levelSelect');
+function startMode(m){mode=m;selector.replaceChildren();modeIndices().forEach((i,n)=>{const option=document.createElement('option');option.value=i;option.textContent=`${n+1}. ${stages[i].name}`;selector.appendChild(option);});$('menu').hidden=true;$('game').hidden=false;selectLevel(modeIndices()[0]);}
+$('movableMode').onclick=()=>startMode('movable');$('classicMode').onclick=()=>startMode('classic');$('assemblyModeButton').onclick=()=>startMode('assembly');$('backMenu').onclick=()=>{keys={};on=false;mode=null;$('game').hidden=true;$('menu').hidden=false;};
+function selectLevel(i){stageIndex=i;selector.value=String(i);reset();draw();msg(movableMode()?'Lift the carrier, then tip the ball into the basket. Use the magnet shift gauge to balance and release.':'Challenge '+(i+1)+': '+stages[i].name+' — '+stages[i].load+'.');}
+selector.onchange=()=>selectLevel(Number(selector.value));
+$('reset').onclick=reset; $('retry').onclick=reset;
+$('nextLevel').onclick=()=>{if(!won)return;const next=modeIndices()[modeIndices().indexOf(stageIndex)+1];if(next!==undefined)selectLevel(next);};$('power').oninput=e=>{power=+e.target.value;ui()};
+$('mag').onclick=()=>{if(won||failed)return;if(!on&&!magnets.length){msg('Place at least one magnet on the lifting beam first.');return;}on=!on;if(!on&&pieceHeld){pieceHeld=false;pieceVy=0;msg("Component released. Lower it into the assembly outline.");}else if(!on&&attached){attached=false;msg('Load released. It is now a free rigid body: it keeps its motion and rotation while gravity accelerates it downward.');}else if(on)msg(ready()?'Magnets energized. Lower the beam toward the steel load.':(hintsOn?'Magnets ON. Align two magnets over either component to lift it independently.':'Magnets ON. Position over a component.'));ui();};
+function coords(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function finishAssemblyDrag(p){if(!assemblyDrag)return;const d=assemblyDrag;assemblyDrag=null;if(d.kind==='piece'){if(Math.hypot(piece.x-209,piece.y-397)<28){piece={x:209,y:397};joined=true;msg('Pieces aligned. Place connecting magnets on the seam.');}else msg('Move the loose piece into the dashed outline.');}else if(joined&&Math.abs(p.x-(bodies[0].x+bodies[1].x)/2)<24&&Math.abs(p.y-(bodies[0].y+bodies[1].y)/2)<30){const slot=p.y<(bodies[0].y+bodies[1].y)/2?-12:12;if(!joints.some(j=>j.y===slot)){joints.push({id:d.id,y:slot});msg('Connector attached.');}else msg('Use the other seam socket.');}ui();}
+for(let i=1;i<=2;i++){const b=$('joint'+i);b.onpointerdown=e=>{if(b.disabled)return;assemblyDrag={kind:'joint',id:i,p:coords(e)};b.setPointerCapture(e.pointerId);};b.onpointermove=e=>{if(assemblyDrag?.kind==='joint')assemblyDrag.p=coords(e);};b.onpointerup=e=>finishAssemblyDrag(coords(e));b.onpointercancel=()=>assemblyDrag=null;}
+function beamMagnetAt(p){return magnets.findIndex(m=>Math.hypot(p.x-(craneX+m.x),p.y-(craneY+22))<20);}
+canvas.addEventListener('pointerdown',e=>{const p=coords(e);const i=beamMagnetAt(p);if(i>=0&&!on&&!attached){drag={kind:'move',index:i};canvas.setPointerCapture(e.pointerId);e.preventDefault();}});
+canvas.addEventListener('pointermove',e=>{if(!drag||drag.kind!=='move')return;const p=coords(e);magnets[drag.index].x=Math.max(-beamHalf,Math.min(beamHalf,p.x-craneX));ui();});
+canvas.addEventListener('pointerup',e=>{if(drag){drag=null;msg('Magnet repositioned. Check that your arrangement is balanced.');}});
+$('palette').querySelectorAll('button').forEach((b,index)=>{
+ b.addEventListener('pointerdown',e=>{if(b.disabled||b.style.display==='none')return;e.preventDefault();drag={kind:'new',paletteIndex:index,startX:e.clientX,startY:e.clientY,clientX:e.clientX,clientY:e.clientY};b.setPointerCapture(e.pointerId);});
+ b.addEventListener('pointerup',e=>{
+  if(!drag||drag.kind!=='new')return;
+  const p=coords(e);
+  if(p.y>craneY-12&&p.y<craneY+65&&Math.abs(p.x-craneX)<beamHalf+10&&magnets.length<5&&!on&&!attached){
+   magnets.push({x:Math.max(-beamHalf,Math.min(beamHalf,p.x-craneX))});
+   b.style.display='none';
+   msg('Magnet placed. It has been removed from the available tray. Drag it on the beam to reposition it.');
+  }else msg(on?'Switch magnets OFF before adding or moving them.':'Drop the magnet onto the lifting beam to place it.');
+  drag=null;ui();
+ });
+ b.addEventListener('pointercancel',()=>{drag=null;});
+});
+window.addEventListener('pointermove',e=>{
+ if(drag?.kind==='new'){drag.clientX=e.clientX;drag.clientY=e.clientY;}
+});
+const moveButtons=['left','right','up','down'];
+moveButtons.forEach(k=>{const b=$(k);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=false;});
+$('shiftCenter').onclick=()=>{$('shiftGauge').value=0;};
+const keymap={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+window.addEventListener('keydown',e=>{if(keymap[e.key]){keys[keymap[e.key]]=true;e.preventDefault()}if(e.code==='Space'&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();$('mag').click()}});
+window.addEventListener('keyup',e=>{if(keymap[e.key])keys[keymap[e.key]]=false});window.addEventListener('blur',()=>keys={});
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function line(x1,y1,x2,y2,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function label(t,x,y,c='#e5edf5',size=13){ctx.fillStyle=c;ctx.font=`${size}px system-ui`;ctx.fillText(t,x,y)}
+function drawLiftFeedback(){
+ if(!hintsOn||movableMode()||!magnets.length||failed||won)return;
+ const t=performance.now()/1000, cap=95*power/100;
+ const targets=assemblyMode()?bodies.map((b,i)=>({x:b.x,y:b.y-23,bottom:b.y+23,mass:120,held:heldBodies.includes(b),count:heldBodies.includes(b)?b.count:bodyContacts(b).length, surface:x=>Math.abs(x-b.x)<34?b.y-23:Infinity})): [(()=>{const v=worldVertices(),c=contactInfo();return {x:loadX,y:Math.min(...v.map(p=>p.y)),bottom:Math.max(...v.map(p=>p.y)),mass:stages[stageIndex].mass,held:attached,count:attached?securedCount:c.engaged.length,surface:c.surfaceAt};})()];
+ for(const a of targets){
+ const near=magnets.map(m=>({x:craneX+m.x,y:craneY+33})).map(m=>({...m,sy:a.surface(m.x)})).filter(m=>Math.abs(m.sy-m.y)<75);
+ if(!near.length&&!a.held)continue;
+ const pct=Math.floor(a.count*cap/a.mass*100), potential=Math.floor(near.length*cap/a.mass*100), value=a.held?pct:potential;
+ const color=a.held||value>=100?'#70efb1':value>=65?'#ffca70':'#ff827b';
+ ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.5;
+ if(on&&!a.held)for(const m of near){ctx.globalAlpha=.35+.25*Math.sin(t*6);ctx.setLineDash([4,5]);ctx.lineDashOffset=-t*24;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.quadraticCurveTo(m.x+12*Math.sin(t*3), (m.y+m.sy)/2,m.x,m.sy);ctx.stroke();}ctx.setLineDash([]);ctx.globalAlpha=1;
+ const x=Math.max(77,Math.min(W-77,a.x)), y=Math.min(H-36,a.bottom+7), w=142;
+ rect(x-w/2,y,w,31,'#14232fee');rect(x-w/2+5,y+17,w-10,7,'#465764');rect(x-w/2+5,y+17,(w-10)*Math.min(100,value)/100,7,color);
+ ctx.textAlign='center';let status=a.held?'SECURED':value>=100?(on?(pct>=100?'READY':'LOWER CRANE'):'POWER ON'):cap>0?`ADD ${Math.max(1,Math.ceil(a.mass/cap)-near.length)} MAGNET(S)`:'INCREASE POWER';
+ label(`${value}% · ${status}`,x,y+12,color,10);ctx.restore();
+ }
+}
+function draw(){
+ let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#203344');grad.addColorStop(1,'#667984');rect(0,0,W,H,grad);
+ for(let i=0;i<9;i++){let h=85+(i*31)%100;rect(i*112,360-h,85,h,'#344958');}
+ rect(0,420,W,80,'#29353d');line(0,420,W,420,'#a0abb0',3);
+ // Vessel is drawn as thick, solid collision walls with an open top.
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#4c9b80';ctx.lineWidth=17;
+ for(const [ax,ay,bx,by] of vesselWalls()){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();}
+ ctx.strokeStyle='#a4f0d0';ctx.lineWidth=3;
+ for(const [ax,ay,bx,by] of vesselWalls()){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();}
+ ctx.restore();
+ label(stages[stageIndex].name.toUpperCase(),675,450,'#a0f2cd',12);label('PICKUP',140,450,'#d4dde3',13);
+ // gantry
+ rect(22,38,17,382,'#a08c60');rect(861,38,17,382,'#a08c60');rect(22,38,856,19,'#b9a36b');
+ for(let i=40;i<860;i+=38)line(i,38,i+26,57,'#665a3d',3);
+ // trolley and hoist cable
+ rect(craneX-29,27,58,32,'#d9ad57');rect(craneX-20,35,40,12,'#4a555d');
+ line(craneX,59,craneX,craneY-10,'#d4dce1',3);
+ // lifting beam
+ rect(craneX-beamHalf,craneY-7,beamHalf*2,13,'#aebbc5');rect(craneX-beamHalf,craneY+6,beamHalf*2,5,'#667987');
+ magnets.forEach(m=>{let mx=craneX+m.x,my=craneY+13;rect(mx-9,my,18,20,'#c35b50');rect(mx,my,9,20,'#5186b3');label('N',mx-7,my+14,'#fff',9);label('S',mx+2,my+14,'#fff',9);if(on){ctx.strokeStyle='#6fe1c4aa';ctx.beginPath();ctx.arc(mx,my+10,24,0,Math.PI*2);ctx.stroke();}});
+ if(assemblyMode()){for(let i=0;i<2;i++){const b=bodies[i];rect(b.x-34,b.y-23,68,46,i?'#a6b9c9':'#748c9f');label((i?'B':'A')+' / 120 kg',b.x-30,b.y+4,'#203344',11);}if(joined)for(const j of joints){const x=(bodies[0].x+bodies[1].x)/2,y=(bodies[0].y+bodies[1].y)/2+j.y;rect(x-10,y-5,20,10,'#c65f50');rect(x,y-5,10,10,'#5186b3');}}
+ if(false){ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#8fe0bc';ctx.strokeRect(175,374,68,46);ctx.restore();rect(piece.x-34,piece.y-23,68,46,'#a6b9c9');label('B / 120 kg',piece.x-30,piece.y+4,'#203344',11);}
+ // steel load
+ if(!assemblyMode()){ctx.save();ctx.translate(loadX,loadY+5);ctx.rotate(loadAngle);
+ const verts=loadVertices();const lg=ctx.createLinearGradient(0,-28,0,28);lg.addColorStop(0,'#c0cbd2');lg.addColorStop(1,'#536674');
+ ctx.beginPath();(assemblyMode()&&!joined?[[-68,-23],[0,-23],[0,23],[-68,23]]:verts).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=lg;if(movableMode()){rect(-82,-28,164,9,lg);rect(-82,19,164,9,lg);rect(-82,12,5,7,lg);rect(77,12,5,7,lg);rect(-82,-19,164,38,'#53667422');line(-82,-19,82,-19,'#aebbc5',1);line(-82,19,82,19,'#aebbc5',1);}else{ctx.fill();ctx.strokeStyle='#d1dbe1';ctx.lineWidth=2;ctx.stroke();}
+ if(assemblyMode()){if(joined){rect(0,-22,67,44,'#a6b9c9');line(0,-23,0,23,'#263b4a',2);for(const y of [-12,12]){const j=joints.find(j=>j.y===y);rect(-10,y-5,20,10,j?'#c65f50':'#ffffff55');if(j)rect(0,y-5,10,10,'#5186b3');}}label('A',-40,4,'#fff',12);if(joined)label('B',30,4,'#203344',12);}else if(!movableMode())label('STEEL / '+stages[stageIndex].mass+' kg',-48,5,'#f1f5f7',12);
+ rect(-64,-28,12,5,'#d8a65d');rect(52,-28,12,5,'#d8a65d');
+ ctx.restore();}
+ if(attached){label('LOAD SECURED',craneX-49,craneY-17,'#9bf0ca',12);label(liftSide+' LIFT',loadX-42,loadY+43,'#ffe19b',11);}
+ if(drag?.kind==='move')label('DRAG TO REPOSITION',craneX-62,craneY-32,'#ffe19b',11);
+ if(drag?.kind==='new'){
+   const r=canvas.getBoundingClientRect();
+   const gx=(drag.clientX-r.left)*W/r.width, gy=(drag.clientY-r.top)*H/r.height;
+   if(gx>=0&&gx<=W&&gy>=0&&gy<=H){
+     ctx.save();ctx.globalAlpha=.88;
+     ctx.shadowColor='#75e5cb';ctx.shadowBlur=18;
+     rect(gx-11,gy-19,22,20,'#d5685c');rect(gx,gy-19,11,20,'#5b9bc8');
+     ctx.shadowBlur=0;label('N',gx-8,gy-5,'#fff',9);label('S',gx+3,gy-5,'#fff',9);
+     ctx.restore();
+   }
+ }
+ if(assemblyMode())for(const j of detachedJoints){ctx.save();ctx.globalAlpha=Math.min(1,4-j.t);rect(j.x-10,j.y-5,20,10,'#c65f50');rect(j.x,j.y-5,10,10,'#5186b3');label('JOINT DETACHED',j.x-48,j.y-14,'#ffcf80',11);ctx.restore();}
+ if(movableMode()){const c=Math.cos(loadAngle),sn=Math.sin(loadAngle);const x=ballLost?ballX:loadX+ballU*c-10*sn,y=ballLost?ballY:loadY+5+ballU*sn+10*c;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fillStyle='#e9b44e';ctx.fill();ctx.strokeStyle='#ffe2a0';ctx.lineWidth=2;ctx.stroke();label('INTERNAL MASS · 60 kg',20,475,'#ffe2a0',12);label('BALANCE: '+(ballLost?'RELEASED':Math.abs(ballU)>55?'DANGER':Math.abs(ballU)>30?'CAUTION':'STABLE'),260,475,ballLost||Math.abs(ballU)>55?'#ff9a86':'#a2f5cd',12);}
+ if(movableMode()&&hintSlots.length&&!won&&!failed&&!attached){ctx.save();ctx.textAlign='center';for(const x of hintSlots){const mx=craneX+x;const filled=magnets.some(m=>Math.abs(m.x-x)<7);ctx.strokeStyle=filled?'#70efb1':'#ffd16b';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(mx-11,craneY+11,22,24);ctx.setLineDash([]);label(filled?'OK':'▼',mx,craneY-13,ctx.strokeStyle,13);}label('Align crane centre with cargo centre · full power',craneX,craneY-31,'#ffd16b',11);ctx.restore();}
+ drawLiftFeedback();
+ if(failed){rect(0,0,W,H,'#321c22df');ctx.save();ctx.textAlign='center';label('MISSION FAILED',450,205,'#ffb4a8',32);label(assemblyMode()&&assemblyFailureReason?assemblyFailureReason:movableMode()&&ballLost?'Ball missed the basket.':'Cargo was not successfully delivered.',450,240,'#fff',17);label('Select Retry mission to try this challenge again.',450,270,'#fff',14);ctx.restore();}
+ if(assemblyDrag?.kind==='joint'){const p=assemblyDrag.p;rect(p.x-10,p.y-5,20,10,'#c65f50');rect(p.x,p.y-5,10,10,'#5186b3');}
+ if(won){rect(0,0,W,H,'#102b27d9');label('MISSION COMPLETE',300,205,'#a2f5cd',31);label(movableMode()?'Ball delivered successfully!':'Steel load delivered successfully!',310,240,'#fff',17);label('Magnets used: '+magnets.length+' · Credits earned: '+missionCredits(),290,270,'#cde7db',14);}
+}
+function frame(now){let dt=Math.min(.035,(now-last)/1000);last=now;
+ if(!mode){requestAnimationFrame(frame);return;}
+ if(!won&&!failed){
+  const oldPose={cx:craneX,cy:craneY,x:loadX,y:loadY,a:loadAngle};
+  craneX=Math.max(110,Math.min(790,craneX+((keys.right?1:0)-(keys.left?1:0))*(attached?115:175)*dt));
+  craneY=Math.max(80,Math.min(370,craneY+((keys.down?1:0)-(keys.up?1:0))*125*dt));
+  if(on){energy=Math.max(0,energy-dt*magnets.length*power/100*.38);if(energy<=0){on=false;msg('Battery depleted.');}}
+  if(assemblyMode()){assemblyStep(dt,oldPose);draw();ui();requestAnimationFrame(frame);return;}
+  // Pickup is based on magnets that physically overlap the steel plate.
+  // The old check compared the beam to the load centre and could never
+  // reach its contact threshold because the crane's downward travel was capped.
+  if(on&&!attached&&ready()){
+   const {surfaceAt,engaged}=contactInfo();
+   const engagedCapacity=engaged.length*95*power/100;
+   const engagedCenter=engaged.length?engaged.reduce((sum,m)=>sum+craneX+m.x,0)/engaged.length:loadX;
+   const enough=engagedCapacity>=stages[stageIndex].mass;
+   const offsetFromCenter=engagedCenter-loadX;
+   if(enough){
+    
+    attached=true;hasLifted=true;restTime=0;dropTime=0;securedCount=engaged.length;vy=0;angularVelocity=0;
+    // The magnet array's centre becomes the suspension/pickup point.
+    // The load's centre of mass hangs below that point and is free to swing.
+    attachmentOffset=offsetFromCenter;
+    gripY=Math.max(1,loadY+5-surfaceAt(engagedCenter));
+    beamAttachOffset=engagedCenter-craneX;
+    craneY=surfaceAt(engagedCenter)-33;
+    oldPose.cy=craneY;oldPose.cx=craneX;
+    loadAngle=0;
+    liftSide=Math.abs(offsetFromCenter)<12?'CENTRE PICKUP':offsetFromCenter<0?'LEFT-SIDE PICKUP':'RIGHT-SIDE PICKUP';
+    msg(liftSide==='CENTRE PICKUP'?'Cargo attached near its centre. It should hang nearly level.':liftSide+'! The cargo is now freely suspended from the off-centre magnetic pickup and will swing under gravity.');
+   } else if(magnets.length) msg(!hintsOn?'Cargo not secured. Adjust crane or magnetic setup.':engaged.length===0?'No magnets in contact range. Align and lower the crane.': 'Only '+engaged.length+' magnets in reach: '+engagedCapacity.toFixed(1)+' kg available; '+stages[stageIndex].mass+' kg required. Reposition or increase power.');
+  }
+  if(attached){
+   if(!on||securedCount*95*power/100<stages[stageIndex].mass){attached=false;msg('Magnetic connection lost! The cargo continues with its current momentum.');}
+   else{
+    // Pivot-constrained contact: find a collision-free rotation at each small crane step.
+    const targetX=craneX,targetY=craneY;
+    craneX=oldPose.cx;craneY=oldPose.cy;loadX=oldPose.x;loadY=oldPose.y;loadAngle=oldPose.a;
+    const n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;
+    if(movableMode()&&!ballLost){
+ const requested=Number($('shiftGauge').value); const delta=Math.max(-22*dt,Math.min(22*dt,requested-shiftApplied));
+ const lo=Math.max(-beamHalf-Math.min(...magnets.map(m=>m.x)), -65-attachmentOffset),hi=Math.min(beamHalf-Math.max(...magnets.map(m=>m.x)),65-attachmentOffset);
+ const d=Math.max(lo,Math.min(hi,delta));
+ magnets.forEach(m=>m.x+=d); beamAttachOffset+=d; attachmentOffset+=d; shiftApplied+=d; $('shiftValue').textContent=shiftApplied.toFixed(0);
+ }
+ const radius2=attachmentOffset**2+gripY**2;
+    const inertia=1800+radius2;
+    function setPose(x,y,a){craneX=x;craneY=y;loadAngle=a;
+      loadX=x+beamAttachOffset-attachmentOffset*Math.cos(a)-gripY*Math.sin(a);
+      loadY=y+33-attachmentOffset*Math.sin(a)+gripY*Math.cos(a)-5;
+    }
+    function clear(){return !blocked()&&worldVertices().every(v=>v.y<=420.2);}
+    let contact=false;
+    for(let i=0;i<n;i++){
+      const prev={x:craneX,y:craneY,a:loadAngle,lx:loadX,ly:loadY};
+      const dx=(targetX-oldPose.cx)/n,dy=(targetY-oldPose.cy)/n;
+      const rx=(-attachmentOffset+(movableMode()&&!ballLost?ballU*.25:0))*Math.cos(loadAngle)-(gripY+(movableMode()?2.5:0))*Math.sin(loadAngle);
+      angularVelocity+=(470*rx/inertia-(movableMode()?3.5:1.8)*angularVelocity)*h;
+      const desired=prev.a+angularVelocity*h;
+      let accepted=false;
+      // Prefer natural swing; if blocked, permit rotation around the grip in either direction.
+      for(const [mx,my] of [[dx,dy],[dx,0],[0,dy],[0,0]]){
+        if(accepted)break;
+        for(let j=0;j<=24&&!accepted;j++)for(const sign of (j?[1,-1]:[0])){
+          const angle=desired+sign*j*.003;
+          // Check the intermediate pose as well as the endpoint.
+          setPose(prev.x+mx*.5,prev.y+my*.5,(prev.a+angle)*.5);
+          if(!clear())continue;
+          setPose(prev.x+mx,prev.y+my,angle);
+          if(!clear())continue;
+          angularVelocity=Math.max(-5,Math.min(5,(angle-prev.a)/Math.max(h,.001)));
+          accepted=true;if(j||mx!==dx||my!==dy)contact=true;break;
+        }
+      }
+      if(!accepted){craneX=prev.x;craneY=prev.y;loadAngle=prev.a;loadX=prev.lx;loadY=prev.ly;angularVelocity=0;contact=true;}
+      vx=(loadX-prev.lx)/Math.max(h,.001);vy=(loadY-prev.ly)/Math.max(h,.001);
+    }
+    if(contact)msg('Vessel contact: cargo pivots or slides where clearance permits. Raise or reverse if wedged.');
+
+   }
+  }
+  if(!attached){
+   // Free rigid-body flight: gravity accelerates the centre of mass;
+   // angular momentum is conserved in the air (no artificial upright snap).
+   const previousVy=vy;
+   vy+=470*dt;
+   loadX+=vx*dt;
+   loadY+=vy*dt;
+   loadAngle+=angularVelocity*dt;
+
+   // Rotated-rectangle support distance against the floor.
+   const halfW=Math.max(...loadVertices().map(v=>Math.abs(v[0]))),halfH=Math.max(...loadVertices().map(v=>Math.abs(v[1]))),floorY=420;
+   const support=Math.max(...worldVertices().map(v=>v.y-loadY-5));
+   const bottom=loadY+5+support;
+   if(bottom>=floorY){
+    loadY=floorY-support-5;
+
+    // Impact response: modest bounce plus angular impulse from off-centre contact.
+    if(vy>35){
+      vy=-vy*.12;
+      angularVelocity+=(vx*.0012)*Math.sign(Math.sin(loadAngle)||1);
+    } else {
+      vy=0;
+    }
+
+    // Floor contact creates a restoring moment: a rectangular body rolls
+    // toward its broad, flat resting face instead of remaining propped on a corner.
+    // sin(2θ) selects the nearest flat orientation (0 or π).
+    const contactTorque=-18*Math.sin(2*loadAngle)-6.2*angularVelocity;
+    angularVelocity+=contactTorque*dt;
+    loadAngle+=angularVelocity*dt;
+
+    // Recompute the support extent after rotation and prevent floor penetration.
+    const newSupport=Math.max(...worldVertices().map(v=>v.y-loadY-5));
+    loadY=Math.min(loadY,floorY-newSupport-5);
+
+    // Contact friction slows sliding and rolling over time.
+    vx*=Math.max(0,1-3.2*dt);
+    if(Math.abs(vx)<1.2)vx=0;
+    if(Math.abs(loadAngle)<0.012&&Math.abs(angularVelocity)<0.09){
+      loadAngle=0;
+      angularVelocity=0;
+    }
+   }
+
+   // Keep the object inside the scene bounds with a simple side-wall collision.
+   if(loadX-halfW<0){loadX=halfW;vx=Math.abs(vx)*.25;angularVelocity-=.12;}
+   if(loadX+halfW>900){loadX=900-halfW;vx=-Math.abs(vx)*.25;angularVelocity+=.12;}
+
+   // Solid vessel walls and floor resolve contact with the actual rotated cargo polygon.
+   const vesselHit=collideWithVessel();
+   if(vesselHit&&Math.hypot(vx,vy)>55)msg('Cargo struck a solid vessel wall! Collision changed its direction and rotation.');
+   // Delivery is evaluated only after the body has settled on the floor.
+   const settled=vesselHit&&Math.hypot(vx,vy)<22&&Math.abs(angularVelocity)<.3;
+   const loadInsideGoal=worldVertices().every(v=>v.y>=(stages[stageIndex].top||345)&&v.y<=397.5&&vesselWalls().every(([ax,ay,bx,by])=>{let nx=-(by-ay),ny=bx-ax; if(nx*(745-ax)+ny*(375-ay)<0){nx=-nx;ny=-ny;}return ((v.x-ax)*nx+(v.y-ay)*ny)/Math.hypot(nx,ny)>=7;}));
+   if(!movableMode()&&!on&&settled&&loadInsideGoal){
+    won=true;msg('Mission complete! The steel load has settled inside the delivery zone.');
+   }
+   if(!movableMode()&&hasLifted&&!won){
+    dropTime+=dt;
+    const still=Math.hypot(vx,vy)<22&&Math.abs(angularVelocity)<.3;
+    const supported=vesselHit||bottom>=floorY-1;
+    restTime=still&&supported?restTime+dt:0;
+    if(restTime>1.25||dropTime>15){failed=true;on=false;keys={};msg('Mission failed: cargo did not settle inside the vessel. Select Retry mission.');}
+   }
+  }
+ if(movableMode()&&!won&&!failed){
+ const c=Math.cos(loadAngle),sn=Math.sin(loadAngle);
+ if(!ballLost){
+ const platformVX=attached?(loadX-oldPose.x)/Math.max(dt,.001):vx;
+ const accel=Math.max(-450,Math.min(450,(platformVX-previousPlatformVX)/Math.max(dt,.001)));previousPlatformVX=platformVX;
+ ballSpeed+=(245*sn-.25*accel*c-3.4*ballSpeed)*dt;ballU+=ballSpeed*dt;
+ // A seven-pixel retaining lip resists small movements; steep tilt or sufficient rolling energy clears it.
+ if(Math.abs(ballU)>68&&Math.abs(ballU)<91){const dir=Math.sign(ballU);if(Math.abs(sn)<.34&&ballSpeed*dir<48){ballU=dir*68;ballSpeed=-dir*Math.abs(ballSpeed)*.18;}}
+ if(Math.abs(ballU)>91){ballLost=true;ballX=loadX+ballU*c-10*sn;ballY=loadY+5+ballU*sn+10*c;ballVX=platformVX+ballSpeed*c;ballVY=vy+ballSpeed*sn;msg('Ball released — aim for the basket!');}
+ }else{
+ const prevX=ballX,prevY=ballY;ballVY+=470*dt;ballX+=ballVX*dt;ballY+=ballVY*dt;
+ // Basket inner faces: x=632/858, floor y=398. Ball radius 9.
+ if(prevY<=389&&ballY>=389&&ballX>=641&&ballX<=849&&ballVY>=0){ballY=389;ballVY=0;ballVX*=.35;}
+ if(ballY>=334&&ballY<=398){if(prevX>=641&&ballX<641){ballX=641;ballVX=Math.abs(ballVX)*.25;}if(prevX<=849&&ballX>849){ballX=849;ballVX=-Math.abs(ballVX)*.25;}}
+ if(ballY>=388.9&&ballY<=389.1&&ballX>=641&&ballX<=849&&Math.abs(ballVY)<1){ballRest+=dt;if(ballRest>.25){won=true;keys={};msg('Mission complete! Only the ball has been delivered.');}}else ballRest=0;
+ if(ballY>=411||ballX<0||ballX>900){ballY=Math.min(ballY,411);failed=true;on=false;keys={};msg('Mission failed: ball missed the basket.');}
+ }
+ }
+ }
+ draw();ui();requestAnimationFrame(frame);
+}
+reset();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
