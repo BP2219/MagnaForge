@@ -1,0 +1,2604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MAGNAFORGE — Master the Force (v6.5)</title>
+<style>
+:root{
+  --bg:#0d1620;
+  --panel:#162432;
+  --panel2:#1e3144;
+  --line:#34506a;
+  --acc:#5eead0;
+  --amb:#ffbe5c;
+  --red:#ff6b5a;
+  --blue:#58a6ff;
+  --text:#e8f0f6;
+  --muted:#9db4c7;
+  --radius:10px;
+}
+body.high-contrast{
+  --bg:#05080c;
+  --panel:#0e1720;
+  --panel2:#172636;
+  --line:#6aa4d4;
+  --acc:#7dffd8;
+  --amb:#ffd56b;
+  --text:#ffffff;
+  --muted:#c8dce8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+button,select,input,textarea{font:inherit;color:inherit}
+button{
+  background:linear-gradient(180deg,#344d63,#233648);
+  border:1px solid #4e6e89;
+  border-radius:8px;
+  padding:8px 12px;
+  font-weight:600;
+  cursor:pointer;
+  color:var(--text);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 0 #081018;
+  transition:transform .08s,filter .14s,border-color .14s;
+  touch-action:manipulation;
+}
+button:hover:not(:disabled){filter:brightness(1.16);border-color:var(--acc)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:linear-gradient(180deg,#2eb88f,#1a785c);border-color:#7bf0cb;color:#fff}
+button.amber{background:linear-gradient(180deg,#d6953a,#996218);border-color:#ffd082;color:#fff}
+button.danger{background:linear-gradient(180deg,#c94e43,#8b2c24);border-color:#ff948a;color:#fff}
+button.active{background:linear-gradient(180deg,#2eb88f,#1a785c);border-color:#8cf5cf}
+input[type=range]{accent-color:var(--acc);cursor:pointer;width:100%}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#0f1b27}
+::-webkit-scrollbar-thumb{background:#34506a;border-radius:4px}
+
+/* Fullscreen Screen Containers */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.scroll-body{flex:1;overflow-y:auto;padding:16px}
+.topbar{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:linear-gradient(180deg,#182838,#111d29);
+  border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:5;
+}
+.topbar h2{margin:0;font-size:18px;letter-spacing:2px;background:linear-gradient(90deg,#fff,var(--acc),var(--amb));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{background:#12202d;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill b{color:var(--acc)}
+.pill.gold b{color:var(--amb)}
+.spacer{flex:1}
+
+/* MAIN MENU */
+#menuScreen{background:#091119}
+#menuBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.menu-overlay{
+  position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:space-between;
+  padding:20px 28px;background:linear-gradient(90deg,rgba(9,17,25,.88) 0%,rgba(9,17,25,.55) 55%,rgba(9,17,25,.3) 100%);
+  overflow-y:auto;
+}
+.menu-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.menu-brand{margin:auto 0;max-width:560px}
+.menu-tagline{color:var(--acc);letter-spacing:3px;font-size:12px;font-weight:700;text-transform:uppercase}
+.menu-title{
+  margin:4px 0 8px;font-size:clamp(34px,6vw,64px);letter-spacing:6px;line-height:1;font-weight:900;
+  background:linear-gradient(90deg,#ffffff 0%,#5eead0 52%,#ffbe5c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 20px rgba(0,0,0,.6));
+}
+.menu-desc{color:#c2d4e3;font-size:14px;margin:0 0 20px;max-width:460px}
+.menu-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:480px}
+.menu-actions .continue-btn{grid-column:1/-1;padding:15px 18px;font-size:16px;letter-spacing:1px;display:flex;align-items:center;justify-content:space-between}
+.menu-actions button{text-align:left;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+.menu-actions button small{display:block;font-weight:400;font-size:11px;color:#b8d0e0}
+.menu-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);padding-top:12px}
+
+/* LEVEL SELECT */
+.world-tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:#101c28;border-bottom:1px solid var(--line)}
+.world-tab{
+  flex:0 0 auto;padding:8px 14px;border-radius:8px;background:#192a3a;border:1px solid var(--line);
+  text-align:left;min-width:155px;
+}
+.world-tab.active{border-color:var(--acc);background:linear-gradient(180deg,#214154,#183040)}
+.world-tab strong{display:block;font-size:13px}
+.world-tab small{color:var(--muted);font-size:11px}
+.world-banner{
+  border-radius:12px;padding:16px 20px;margin-bottom:16px;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.level-card{
+  background:linear-gradient(180deg,#1d3144,#152332);border:1px solid var(--line);border-radius:10px;
+  padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;position:relative;
+}
+.level-card.completed{border-color:#3a8a74}
+.level-card.mastered{border-color:var(--amb);box-shadow:0 0 14px rgba(255,190,92,.18)}
+.level-card.locked{opacity:.5;filter:grayscale(.6)}
+.level-card .lvl-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+.level-card .lvl-name{font-size:15px;font-weight:700;color:#fff}
+.level-card .lvl-tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 6px;border-radius:4px;background:#101c28;border:1px solid #304960;color:#b8d4e8}
+.tag.mode{border-color:#448a78;color:var(--acc)}
+.tag.hazard{border-color:#8a6532;color:var(--amb)}
+.stars{color:var(--amb);letter-spacing:2px;font-size:15px}
+
+/* WORKSHOP & MODES & ACHIEVEMENTS */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.shop-card{
+  background:linear-gradient(180deg,#1d3144,#142230);border:1px solid var(--line);border-radius:10px;
+  padding:14px;display:flex;flex-direction:column;gap:8px;
+}
+.shop-card.owned{border-color:#3a8a74}
+.shop-card.equipped{border-color:var(--acc);box-shadow:0 0 14px rgba(94,234,208,.2)}
+.stat-bar{height:6px;background:#0f1a24;border-radius:4px;overflow:hidden;margin-top:2px}
+.stat-bar>div{height:100%;background:var(--acc)}
+.stat-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.mag-preview{height:48px;display:flex;align-items:center;justify-content:center;background:#0e1822;border-radius:8px;border:1px solid #253a4d}
+
+/* GAMEPLAY LAYOUT */
+#gameScreen{background:radial-gradient(900px 500px at 15% -10%,#1b3549 0,transparent 60%),#0d1620}
+.game-body{
+  flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 295px;
+  gap:8px;padding:8px;overflow:hidden;
+}
+.stage-wrap{
+  min-height:0;display:flex;flex-direction:column;gap:6px;position:relative;
+}
+.canvas-holder{
+  flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;
+  background:#0a131c;border-radius:12px;border:1px solid var(--line);overflow:hidden;
+}
+#scene{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:9/5;display:block;touch-action:none}
+.msg-bar{
+  background:#13212e;border:1px solid var(--line);border-left:3px solid var(--acc);
+  border-radius:8px;padding:7px 10px;font-size:12px;min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.sidebar{
+  min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px;
+}
+.panel{background:linear-gradient(180deg,#1b2e40,#142331);border:1px solid var(--line);border-radius:8px;padding:8px}
+.panel h3{margin:0 0 6px;font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.stats-mini{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+.sbox{background:#101c28;border:1px solid #294156;border-radius:6px;padding:5px 7px}
+.sbox small{display:block;font-size:9px;color:var(--muted);text-transform:uppercase}
+.sbox b{font-size:13px;color:var(--acc)}
+.mag-tray{display:flex;flex-wrap:wrap;gap:5px}
+.mag-btn{
+  flex:1 1 45%;padding:7px 6px;font-size:11px;text-align:left;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;gap:2px;touch-action:none;
+}
+.mag-btn::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--mcol,var(--acc))}
+.mag-btn.selected{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb)}
+.mag-btn small{font-size:9px;color:#b8d0e0;font-weight:400}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.dpad button{padding:11px 6px;font-size:12px}
+.ind-mag-row{
+  display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px;
+  padding:4px 6px;background:#0f1b26;border-radius:6px;margin-bottom:4px;font-size:11px;
+}
+.meter{height:7px;background:#0d1720;border-radius:6px;overflow:hidden;margin-top:4px}
+.meter>div{height:100%;background:var(--acc);transition:width .1s}
+
+/* SANDBOX BAR */
+.sandbox-bar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#12202d;border:1px solid var(--line);border-radius:8px;align-items:center;font-size:11px}
+
+/* MODALS & TOAST */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(5,10,16,.78);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;
+}
+.modal{
+  background:linear-gradient(180deg,#1d3144,#13212f);border:1px solid #4c6f8c;border-radius:14px;
+  width:min(520px,100%);max-height:90dvh;overflow-y:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.7);
+}
+.modal h2{margin:0 0 8px;font-size:22px;letter-spacing:1px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.modal-actions button{flex:1;min-width:110px;padding:10px}
+.obj-list{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:4px}
+.obj-list li{font-size:12px;padding:5px 8px;background:#0f1b26;border-radius:6px;display:flex;justify-content:space-between}
+.obj-list li.pass{color:var(--acc);border-left:3px solid var(--acc)}
+.obj-list li.fail{color:var(--muted);border-left:3px solid #485e72}
+#toast{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+  background:#182d3f;border:1px solid var(--acc);color:#fff;padding:9px 16px;border-radius:999px;
+  font-size:13px;font-weight:600;z-index:100;box-shadow:0 8px 25px rgba(0,0,0,.5);
+  pointer-events:none;transition:opacity .25s;
+}
+
+@media(max-width:820px){
+  .game-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;overflow-y:auto}
+  .sidebar{max-height:42dvh}
+  .stats-mini{grid-template-columns:repeat(4,1fr)}
+  .menu-actions{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. MAIN MENU ==================== -->
+<section id="menuScreen" class="screen">
+  <canvas id="menuBg"></canvas>
+  <div class="menu-overlay">
+    <div class="menu-header">
+      <span class="pill" hidden>RANK: <b id="menuRank">Apprentice</b></span>
+      <span class="pill gold">COINS: <b id="menuCredits">0</b></span>
+      <span class="pill gold">STARS: <b id="menuStars">0 / 90</b></span>
+      <span class="pill">PROGRESS: <b id="menuPct">0%</b></span>
+      <div class="spacer"></div>
+      <button id="menuMuteBtn">Sound: ON</button>
+    </div>
+
+    <div class="menu-brand">
+      <div class="menu-tagline">MASTER THE FORCE · EASY TO LEARN · HARD TO MASTER · v6.5</div>
+      <h1 class="menu-title">MAGNAFORGE</h1>
+      <p class="menu-desc">Lift steel and balance rolling balls across 30 magnetic puzzles.</p>
+      <div class="menu-actions">
+        <button class="primary continue-btn" id="btnContinue">
+          <span><strong>CONTINUE PLAYING</strong><small id="continueSub">Level 1 · First Lift</small></span>
+          <span>▶</span>
+        </button>
+        <button id="btnDeveloper"><span><strong>Developer Mode: OFF</strong><small>Inspect any level without saving progress</small></span><span>DEV</span></button><button id="btnCampaign"><span><strong>Lift &amp; Drop</strong><small>15 levels</small></span><span>🗺</span></button>
+        <button id="btnWorkshop"><span><strong>Workshop</strong><small>4 useful magnets</small></span><span>⚙</span></button>
+        <button id="btnModes"><span><strong>Moving Body</strong><small>15 levels</small></span><span>⊞</span></button>
+        <button id="btnDaily" hidden><span><strong>Daily Challenge</strong><small id="dailyDateLbl">Seeded Puzzle</small></span><span>📅</span></button>
+        <button id="btnSandbox" hidden><span><strong>Free Play</strong><small>Build, Test & Share</small></span><span>🧪</span></button>
+        <button id="btnAchievements" hidden><span><strong>Achievements</strong><small id="achCountLbl">0 / 12 Unlocked</small></span><span>🏆</span></button>
+        <button id="btnGuide"><span><strong>How to Play</strong><small>Quick tips & Engineering Guide</small></span><span>?</span></button><button id="btnSettings"><span><strong>Settings</strong><small>Audio, Visuals & Save</small></span><span>☰</span></button>
+      </div>
+    </div>
+
+    <div class="menu-footer">
+      <span>Controls: Arrows = Crane · Space = Magnet · A/D = Shift · R = Restart · Esc = Pause</span>
+      <span>MagnaForge v6.5 · Local Save Active</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. LEVEL SELECT ==================== -->
+<section id="campaignScreen" class="screen" hidden>
+  <div class="topbar">
+    <button data-nav="menuScreen">← Menu</button>
+    <h2>LEVEL SELECT</h2><span id="devBanner" class="pill gold" hidden>DEVELOPER MODE · No progress saved</span>
+    <div class="spacer"></div>
+    <span class="pill gold">COINS: <b class="hud-credits">0</b></span>
+    <span class="pill gold">STARS: <b class="hud-stars">0</b></span>
+    <button data-nav="workshopScreen">⚙ Workshop</button>
+  </div>
+  <div class="world-tabs" id="worldTabs"></div>
+  <div class="scroll-body">
+    <div class="world-banner" id="worldBanner"></div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== 3. WORKSHOP ==================== -->
+<section id="workshopScreen" class="screen" hidden>
+  <div class="topbar">
+    <button data-nav="menuScreen">← Menu</button>
+    <h2>MAGNET WORKSHOP</h2>
+    <div class="spacer"></div>
+    <span class="pill gold">COINS: <b class="hud-credits">0</b></span>
+    <button data-nav="campaignScreen">🗺 Campaign</button>
+  </div>
+  <div class="scroll-body">
+    <p style="margin-top:0;color:var(--muted)">Unlock specialized magnets with credits earned from missions. Required magnets for campaign levels are automatically loaned if not yet owned.</p>
+    <div class="card-grid" id="workshopGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== 4. GAME MODES ==================== -->
+<section id="modesScreen" class="screen" hidden>
+  <div class="topbar">
+    <button data-nav="menuScreen">← Menu</button>
+    <h2>GAME MODES</h2>
+    <div class="spacer"></div>
+    <span class="pill">8 INTERCONNECTED MODES</span>
+  </div>
+  <div class="scroll-body">
+    <div class="card-grid" id="modesGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== 5. ACHIEVEMENTS ==================== -->
+<section id="achievementsScreen" class="screen" hidden>
+  <div class="topbar">
+    <button data-nav="menuScreen">← Menu</button>
+    <h2>ACHIEVEMENTS & RANK</h2>
+    <div class="spacer"></div>
+    <span class="pill" hidden>RANK: <b id="achRank">Apprentice</b></span>
+  </div>
+  <div class="scroll-body">
+    <div class="card-grid" id="achievementsGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== 6. SETTINGS ==================== -->
+<section id="settingsScreen" class="screen" hidden>
+  <div class="topbar">
+    <button data-nav="menuScreen">← Menu</button>
+    <h2>SETTINGS & ACCESSIBILITY</h2>
+  </div>
+  <div class="scroll-body" style="max-width:680px;margin:0 auto;width:100%">
+    <div class="panel" style="margin-bottom:12px">
+      <h3>Audio</h3>
+      <div style="display:grid;gap:10px">
+        <label>Master Mute: <button id="setMute">Sound: ON</button></label>
+        <label>SFX Volume (<span id="sfxVolVal">80%</span>)<input type="range" id="setSfxVol" min="0" max="100" value="80"></label>
+        <label>Ambience / Hum Volume (<span id="ambVolVal">60%</span>)<input type="range" id="setAmbVol" min="0" max="100" value="60"></label>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h3>Visuals & Assists</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+        <label><input type="checkbox" id="setAim" checked> Show Drop Path</label>
+        <label><input type="checkbox" id="setVectors"> Show Magnetic Forces</label>
+        <label><input type="checkbox" id="setCom"> Show Balance Point</label>
+        <label><input type="checkbox" id="setShake" checked> Screen Shake Effects</label>
+        <label><input type="checkbox" id="setHighContrast"> High-Contrast UI</label>
+        <label><input type="checkbox" id="setColorblind" checked> Colorblind N/S Polarity Symbols</label>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Save Data Management</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Progress is saved automatically to local storage (including v4.0 star migration).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btnExportSave">Export Save JSON</button>
+        <button id="btnImportSave">Import Save JSON</button>
+        <button class="danger" id="btnResetSave">Reset All Progress</button>
+      </div>
+      <textarea id="saveJsonBox" rows="3" placeholder="Paste save JSON here to import..." style="width:100%;margin-top:8px;background:#0c151e;border:1px solid var(--line);border-radius:6px;padding:6px;font-size:11px;display:none"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 7. GAMEPLAY SCREEN ==================== -->
+<section id="gameScreen" class="screen" hidden>
+  <div class="topbar">
+    <button id="btnHow" title="Show simple instructions for this mission">? How to play</button><button id="btnPause">❚❚ Pause</button>
+    <button id="devPrev" hidden>← Previous</button><button id="devList" hidden>All levels</button><button id="devNext" hidden>Next →</button><button id="devFreeze" hidden>Freeze / Run</button><h2 id="gameTitle">01 · RECTANGULAR VESSEL</h2>
+    <span class="pill" id="worldPill">The Foundry</span>
+    <span class="pill gold" id="rewardPill">Reward: <b>100 coins</b></span>
+    <div class="spacer"></div>
+    <button style="display:none" hidden id="btnUndo" title="Undo magnet placement">↶ Undo</button>
+    <button style="display:none" hidden id="btnRedo" title="Redo magnet placement">↷ Redo</button>
+    <button id="btnHint">Hint (−20 coins)</button>
+    <button id="btnAutoBal">Help Me Balance</button>
+    <button id="btnRestartTop">↻ Restart</button>
+  </div>
+
+  <div class="game-body">
+    <div class="stage-wrap">
+      <!-- Sandbox Toolbar (only visible in Sandbox mode) -->
+      <div class="sandbox-bar" id="sandboxBar" hidden>
+        <strong>SANDBOX:</strong>
+        <button data-spawn="block">＋ Steel Block</button>
+        <button data-spawn="beam">＋ Steel Beam</button>
+        <button data-spawn="wood">＋ Wood Crate</button>
+        <button data-spawn="polarity">＋ Polarity Core</button>
+        <button data-spawn="ball">＋ Rolling Ball</button>
+        <label>Gravity <input type="range" id="sbGrav" min="50" max="800" value="470" style="width:70px"></label>
+        <label>Wind <input type="range" id="sbWind" min="-200" max="200" value="0" style="width:70px"></label>
+        <button id="sbSlow">Slow-Mo: OFF</button>
+        <button id="sbExport">Export JSON</button>
+        <button id="sbImport">Import JSON</button>
+      </div>
+
+      <div class="canvas-holder">
+        <canvas id="scene" width="900" height="500" aria-label="MagnaForge Physics Playfield"></canvas>
+      </div>
+
+      <div id="quickGoal" class="panel" style="font-size:13px;border-left:3px solid var(--acc)"></div>
+      <div class="msg-bar">
+        <span id="msgText">Drag or tap a magnet to place it on the lifting beam.</span>
+        <span id="hazardBadge" style="font-size:11px;color:var(--amb);font-weight:700"></span>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="stats-mini">
+          <div class="sbox"><small>OBJECT WEIGHT</small><b id="stMass">240 kg</b></div>
+          <div class="sbox"><small>BATTERY</small><b id="stEnergy">100%</b></div>
+          <div class="sbox"><small>LIFTING POWER</small><b id="stCap">0 kg</b></div>
+          <div class="sbox"><small>BALANCE</small><b id="stBal">—</b></div>
+        </div>
+        <div class="meter"><div id="capMeter" style="width:0%"></div></div>
+      </div>
+
+      <!-- Assembly Panel (Level 9) -->
+      <div class="panel" id="assemblyPanel" hidden>
+        <h3>Assembly Connectors <span id="asmStatus">0/2</span></h3>
+        <div class="mag-tray">
+          <button class="mag-btn" id="joint1">＋ Joiner 1<small>Holds 85 kg</small></button>
+          <button class="mag-btn" id="joint2">＋ Joiner 2<small>Holds 85 kg</small></button>
+        </div>
+      </div>
+
+      <!-- Magnet Equipment Tray -->
+      <div class="panel">
+        <h3>01 / Magnets <span id="stMagCount">0 / 5</span></h3>
+        <div class="mag-tray" id="magTray"></div><div style="font-size:11px;margin-top:6px">Drag magnets to move them. Double-click/tap or drag back here to remove. Switch magnets off first.</div>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:8px;font-size:11px">
+          <span>Power: <b id="powerLbl">100%</b></span>
+          <input type="range" id="masterPower" min="25" max="100" step="5" value="100">
+        </div>
+      </div>
+
+      <!-- Independent Magnet Control (Collapsible) -->
+      <div class="panel" id="indPanel">
+        <h3>
+          <span>Adjust Each Magnet</span>
+          <button id="toggleIndBtn" style="padding:2px 7px;font-size:10px">Show</button>
+        </h3>
+        <div id="indBody" hidden>
+          <div id="indList" style="font-size:11px;color:var(--muted)">Add magnets first. Then adjust their strength here.</div>
+        </div>
+      </div>
+
+      <!-- Crane Controls -->
+      <div class="panel">
+        <h3>02 / Crane Controls</h3>
+        <div id="shiftBox" hidden style="margin-bottom:6px">
+          <div style="display:flex;justify-content:space-between;font-size:11px">
+            <span>Tilt / slide (A/D): <b id="shiftVal">0</b></span>
+            <button id="btnShiftCenter" style="padding:2px 6px;font-size:10px">Center</button>
+          </div>
+          <input type="range" id="shiftSlider" min="-40" max="40" value="0" step="1">
+        </div>
+        <div class="dpad">
+          <button id="btnLeft">◀ Left</button>
+          <button id="btnUp">▲ Raise</button>
+          <button id="btnRight">Right ▶</button>
+          <button id="btnPulse" class="amber" hidden>⚡ Pulse (P)</button>
+          <button id="btnPol" class="amber" hidden>⇄ Flip (P)</button>
+          <button id="btnDown">▼ Lower</button>
+          <button id="btnMag" style="grid-column:span 2">Magnet OFF (Space)</button>
+        </div>
+      </div>
+
+      <!-- Bonus Goals -->
+      <div class="panel">
+        <h3>Bonus Goals</h3>
+        <ul class="obj-list" id="hudObjectives"></ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" id="modalContent"></div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+(()=>{
+'use strict';
+
+/* ============================================================================
+   1. DATA DEFINITIONS: MAGNETS, WORLDS, LEVELS, ACHIEVEMENTS, RANKS
+   ============================================================================ */
+const MAGNET_TYPES = {
+  standard:  { id:'standard',  name:'Standard',   cap:95,  drain:1.0,  cost:0,    width:20, color:'#5eead0', desc:'Balanced all-purpose electromagnet.', ability:'General lifting' },
+  eco:       { id:'eco',       name:'Energy-Saving',        cap:65,  drain:0.45, cost:250,  width:20, color:'#7bf09b', desc:'Uses less battery on long trips.', ability:'Uses 45% of normal battery power' },
+  precision: { id:'precision', name:'Small',  cap:50,  drain:0.7,  cost:350,  width:14, color:'#7fb8ff', desc:'Fits into small spaces.', ability:'Fits tight spaces' },
+  heavy:     { id:'heavy',     name:'Super', cap:180, drain:2.1,  cost:500,  width:28, color:'#ffbe5c', desc:'Massive 180 kg lifting force, high drain.', ability:'180 kg Capacity' },
+  permanent: { id:'permanent', name:'Always-On',  cap:120, drain:0.0,  cost:650,  width:22, color:'#e0675b', desc:'Zero holding drain. Survives power blackouts!', ability:'No holding battery use' },
+  sliding:   { id:'sliding',   name:'Sliding',    cap:90,  drain:1.0,  cost:750,  width:20, color:'#c98cff', desc:'Shifts dynamically along beam during flight (A/D).', ability:'Slide Magnet' },
+  reversible:{ id:'reversible',name:'Push & Pull', cap:95,  drain:1.1,  cost:1000, width:20, color:'#ff82b2', desc:'Press P to switch between pulling and pushing magnetic cores.', ability:'Pull / Push' },
+  pulse:     { id:'pulse',     name:'Push',      cap:110, drain:1.2,  cost:1200, width:22, color:'#ffd84d', desc:'Press P to give the object a sudden push.', ability:'Magnetic Push' }
+};
+
+const WORLDS = [
+  { id:0, name:'The Foundry',       theme:'foundry',   desc:'Industrial steel factory. Master core lifting, balance, and magnetic assembly.', color:'#d39a6a', gravity:470, friction:3.2 },
+  { id:1, name:'Object Harbor',      theme:'harbor',    desc:'Windy dockside port. Handle gusts, moving vessels, hidden weights, and fragile object.', color:'#5ca8d6', gravity:470, friction:3.2 },
+  { id:2, name:'Recycling Plant',   theme:'recycling', desc:'Automated sorting facility. Separate steel from wood, ride conveyors, and save battery.', color:'#6bc97f', gravity:470, friction:3.2 },
+  { id:3, name:'Magnetic Lab',      theme:'lab',       desc:'Electromagnetic research wing. Polarity repulsion, levitation, pinball pulses, and blackouts.', color:'#5eead0', gravity:470, friction:3.2 },
+  { id:4, name:'Arctic Station',    theme:'arctic',    desc:'Frozen research outpost. Low-friction ice, rolling-ball balance, and rescue ops.', color:'#9bd6ff', gravity:470, friction:0.75 },
+  { id:5, name:'Lunar Outpost',     theme:'lunar',     desc:'Low-gravity lunar mining base. Ballistic launches and the ultimate engineering test.', color:'#b8c4d4', gravity:165, friction:1.8 }
+];
+
+const MODES_META = [
+  { id:'classic',   name:'Lift & Drop',    desc:'Lift, balance, rotate, and deliver steel object into solid vessels.' },
+  { id:'assembly',  name:'Build & Lift',  desc:'Connect separate steel modules with magnetic joints before delivery.' },
+  { id:'movable',   name:'Balance the Ball', desc:'Transport rolling spheres on a suspended tray and tip them into baskets.' },
+  { id:'levitation',name:'Magnetic Floating',desc:'Use reversible polarity to guide magnetized cores through corridors.' },
+  { id:'sorting',   name:'Sort the Scrap',   desc:'Separate ferromagnetic steel from non-magnetic wood and ride conveyors.' },
+  { id:'chain',     name:'Chain Reaction',     desc:'Use pulse magnets and ramps to launch magnetized object to distant goals.' },
+  { id:'rescue',    name:'Rescue Missions',  desc:'Clear debris and recover sensitive cores from hazardous zones.' },
+  { id:'sandbox',   name:'Free Play', desc:'Freeform physics lab: spawn objects, tune gravity/wind, export & share.' }
+];
+
+const RANKS = [
+  { stars:0,  name:'Apprentice' },
+  { stars:6,  name:'Technician' },
+  { stars:15, name:'Crane Operator' },
+  { stars:27, name:'Mechanical Specialist' },
+  { stars:40, name:'Magnetic Engineer' },
+  { stars:54, name:'Senior Engineer' },
+  { stars:66, name:'Systems Architect' },
+  { stars:76, name:'Master Engineer' },
+  { stars:84, name:'MagnaForge Grandmaster' }
+];
+
+const ACHIEVEMENTS = [
+  { id:'first_lift',   name:'First Lift',          desc:'Complete your first engineering mission.' },
+  { id:'foundry_clear',name:'Foundry Foreman',     desc:'Complete all 9 levels in The Foundry.' },
+  { id:'energy_saver', name:'Energy Saver',        desc:'Complete any mission with at least 85% battery.' },
+  { id:'minimalist',   name:'Minimalist',          desc:'Complete a mission using 2 or fewer magnets.' },
+  { id:'master_asm',   name:'Master Builder',      desc:'Complete the Two-Piece Build & Lift.' },
+  { id:'perfect_bal',  name:'Perfect Balance',     desc:'Complete a Balance the Ball mission.' },
+  { id:'polarity_pro', name:'Polarity Master',     desc:'Complete a Magnetic Lab polarity/levitation mission.' },
+  { id:'pinball_wiz',  name:'Chain Reaction Expert',desc:'Complete Magnetic Pinball using a Pulse magnet.' },
+  { id:'blackout_hero',name:'Blackout Survivor',   desc:'Complete Blackout using Always-On magnets.' },
+  { id:'lunar_eng',    name:'Lunar Engineer',      desc:'Complete a mission at the Lunar Outpost.' },
+  { id:'shopaholic',   name:'Well Equipped',       desc:'Unlock at least 4 specialized magnets.' },
+  { id:'grandmaster',  name:'Grandmaster Engineer',desc:'Earn at least 50 total stars across the campaign.' }
+];
+
+/* 28 Handcrafted Campaign Levels (Preserving all 12 v4.0 levels + 16 new) */
+const LEVELS = [
+  // WORLD 1: THE FOUNDRY (Original 8 Classic + Original Assembly)
+  { id:0,  world:0, mode:'classic', name:'First Lift',       load:'block',   mass:240, walls:[[650,345,650,405],[650,405,840,405],[840,405,840,345]], diff:'Easy', hint:'Add three Standard magnets. Lower them onto the steel and turn them on. Lift, move right, and drop into the basket.' },
+  { id:1,  world:0, mode:'classic', name:'Wide Basket',           load:'beam',    mass:260, top:300, walls:[[610,300,650,405],[650,405,840,405],[840,405,880,300]], diff:'Easy', hint:'Spread three magnets across the beam to keep the steel level.' },
+  { id:2,  world:0, mode:'classic', name:'V-Shaped Basket',          load:'block',   mass:240, top:280, walls:[[605,280,665,405],[665,405,825,405],[825,405,885,280]], diff:'Easy', hint:'Move the block above the middle of the V-shaped basket before dropping it.' },
+  { id:3,  world:0, mode:'classic', name:'Six-Sided Basket',         load:'chunk',   mass:280, walls:[[650,345,675,375],[675,375,675,405],[675,405,815,405],[815,405,815,375],[815,375,840,345]], diff:'Normal', hint:'Use three Standard magnets at full power.' },
+  { id:4,  world:0, mode:'classic', name:'Tricky Basket',       load:'chunk',   mass:300, walls:[[650,345,680,365],[680,365,670,405],[670,405,820,405],[820,405,810,365],[810,365,840,345]], diff:'Normal', hint:'Use four Standard magnets or two Super magnets.' },
+  { id:5,  world:0, mode:'classic', name:'Tall Narrow Basket',           load:'slender', mass:180, top:275, walls:[[710,275,710,405],[710,405,780,405],[780,405,780,275]], diff:'Normal', hint:'Put two magnets near one end so the steel hangs upright.' },
+  { id:6,  world:0, mode:'classic', name:'Narrowing Basket',            load:'diamond', mass:180, top:270, walls:[[705,270,715,405],[715,405,775,405],[775,405,785,270]], diff:'Normal', hint:'Pick up the diamond near one end so it hangs upright.' },
+  { id:7,  world:0, mode:'classic', name:'Small Basket',         load:'wedge',   mass:240, top:325, walls:[[670,325,690,405],[690,405,800,405],[800,405,820,325]], diff:'Normal', hint:'Keep the object level and lower it gently into the basket.' },
+  { id:8,  world:0, mode:'assembly',name:'Join Two Pieces',       load:'block',   mass:240, assembly:true, walls:[[635,345,635,405],[635,405,855,405],[855,405,855,345]], diff:'Hard', hint:'Move piece B beside piece A. Drop it, attach both connectors where the pieces meet, then lift them together.' },
+
+  // WORLD 2: CARGO HARBOR
+  { id:9,  world:1, mode:'classic', name:'Harbor Gusts',             load:'block',   mass:240, wind:110, walls:[[640,335,640,405],[640,405,840,405],[840,405,840,335]], diff:'Normal', hint:'Wind pushes the steel right. Lower it close to the basket before dropping.' },
+  { id:10, world:1, mode:'classic', name:'The Moving Target',        load:'block',   mass:220, movingVessel:{amp:85,speed:1.1}, walls:[[630,340,630,405],[630,405,790,405],[790,405,790,340]], diff:'Normal', hint:'Follow the moving basket and drop just ahead of its center.' },
+  { id:11, world:1, mode:'classic', name:'The Hidden Weight',        load:'block',   mass:240, comOffsetX:34, walls:[[645,335,645,405],[645,405,835,405],[835,405,835,335]], diff:'Normal', hint:'The right side is heavier. Put your magnets slightly to the right.' },
+  { id:12, world:1, mode:'classic', name:'The Fragile Shipment',     load:'chunk',   mass:200, fragile:135, walls:[[645,335,645,405],[645,405,835,405],[835,405,835,335]], diff:'Hard', hint:'This object breaks if dropped too hard. Lower it gently into the basket.' },
+  { id:13, world:1, mode:'classic', name:'Heavy Container',          load:'block',   mass:460, loan:['heavy'], walls:[[635,335,635,405],[635,405,845,405],[845,405,845,335]], diff:'Hard', hint:'Use three Super magnets to lift the heavy container.' },
+
+  // WORLD 3: RECYCLING PLANT
+  { id:14, world:2, mode:'sorting', name:'Scrap Sort',               load:'block',   mass:180, debris:[{x:175,y:345,w:90,h:28,mat:'wood',label:'WOOD'}], walls:[[645,340,645,405],[645,405,840,405],[840,405,840,340]], diff:'Normal', hint:'Magnets pick up steel, not wood. Reach the steel and deliver it.' },
+  { id:15, world:2, mode:'sorting', name:'The Conveyor Rush',        load:'chunk',   mass:200, conveyor:{x1:60,x2:500,speed:48}, walls:[[640,340,640,405],[640,405,840,405],[840,405,840,340]], diff:'Normal', hint:'Catch the steel before the moving belt carries it too far.' },
+  { id:16, world:2, mode:'sorting', name:'The Last 10 Percent',      load:'block',   mass:180, startEnergy:10, loan:['eco'], walls:[[645,340,645,405],[645,405,840,405],[840,405,840,340]], diff:'Hard', hint:'Only 10% battery! Use Energy-Saving magnets and turn them on only when needed.' },
+  { id:17, world:2, mode:'sorting', name:'Fit Through the Gap',        load:'slender', mass:140, loan:['precision'], top:275, walls:[[710,275,710,405],[710,405,780,405],[780,405,780,275]], diff:'Hard', hint:'Place Small magnets near one end so the steel hangs upright.' },
+
+  // WORLD 4: MAGNETIC LABORATORY
+  { id:18, world:3, mode:'levitation',name:'Push or Pull',         load:'block',   mass:200, cargoPolarity:'N', loan:['reversible'], walls:[[645,340,645,405],[645,405,840,405],[840,405,840,340]], diff:'Normal', hint:'The object is marked N. Set Push & Pull magnets to S using P so they pull it.' },
+  { id:19, world:3, mode:'levitation',name:'Stay Below the Laser',  load:'diamond', mass:180, cargoPolarity:'S', loan:['reversible'], ceilingY:250, walls:[[650,335,650,405],[650,405,835,405],[835,405,835,335]], diff:'Hard', hint:'Keep the object below the laser. Set Push & Pull magnets to N.' },
+  { id:20, world:3, mode:'chain',     name:'Magnetic Pinball',       load:'chunk',   mass:160, loan:['pulse'], ramps:[[310,360,540,405]], walls:[[650,335,650,405],[650,405,845,405],[845,405,845,335]], diff:'Hard', hint:'Pick up the object with Push magnets, then press P to launch it toward the basket.' },
+  { id:21, world:3, mode:'levitation',name:'Blackout',               load:'block',   mass:220, blackout:true, loan:['permanent'], walls:[[645,340,645,405],[645,405,840,405],[840,405,840,340]], diff:'Hard', hint:'Power cuts out regularly. Use Always-On magnets to keep holding the steel.' },
+
+  // WORLD 5: ARCTIC STATION (Original 3 Movable Body + Iceberg Rescue)
+  { id:22, world:4, mode:'movable', name:'Wide basket warm-up',      load:'beam',    mass:240, movable:true, top:325, walls:[[580,325,580,405],[580,405,850,405],[850,405,850,325]], diff:'Normal', hint:'Add three evenly spaced magnets. Lift the platform and use A/D or the tilt slider to roll the ball into the basket.' },
+  { id:23, world:4, mode:'movable', name:'Ball delivery',            load:'beam',    mass:240, movable:true, top:325, walls:[[625,325,625,405],[625,405,865,405],[865,405,865,325]], diff:'Normal', hint:'Use the dotted drop path to aim the ball into the basket.' },
+  { id:24, world:4, mode:'movable', name:'Narrow basket',            load:'beam',    mass:240, movable:true, top:325, walls:[[680,325,680,405],[680,405,810,405],[810,405,810,325]], diff:'Hard', hint:'Move slowly, then gently tilt the platform over the small basket.' },
+  { id:25, world:4, mode:'rescue',  name:'Iceberg Rescue',           load:'wedge',   mass:200, wind:-85, fragile:160, debris:[{x:420,y:390,w:70,h:30,mat:'wood',label:'ICE'}], walls:[[650,330,650,405],[650,405,830,405],[830,405,830,330]], diff:'Hard', hint:'Lift above the ice block and lower gently. Watch the wind.' },
+
+  // WORLD 6: LUNAR OUTPOST
+  { id:26, world:5, mode:'chain',   name:'Lunar Launch',             load:'diamond', mass:180, loan:['pulse'], walls:[[660,330,660,405],[660,405,850,405],[850,405,850,330]], diff:'Hard', hint:'Gravity is weaker here. Carry the object over the basket or use P to launch it.' },
+  { id:27, world:5, mode:'classic', name:'The Ultimate Engineer',    load:'chunk',   mass:260, comOffsetX:-26, wind:70, movingVessel:{amp:60,speed:0.9}, startEnergy:65, loan:['eco','heavy','sliding'], walls:[[645,330,645,405],[645,405,825,405],[825,405,825,330]], diff:'Master', hint:'Balance the uneven weight, follow the moving basket and save battery.' }
+];
+
+// Two focused paths. Existing IDs remain stable for saved progress.
+for (const id of ['permanent','sliding','reversible','pulse']) delete MAGNET_TYPES[id];
+MAGNET_TYPES.heavy.name='Strong'; MAGNET_TYPES.eco.name='Energy Saver';
+const liftIds=[0,1,2,3,4,5,6,7,8,11,12,13,10,16,27];
+const movingIds=[22,23,24];
+const boxWalls=(x,w,top=325)=>[[x-w/2,top,x-w/2,405],[x-w/2,405,x+w/2,405],[x+w/2,405,x+w/2,top]];
+const variants=[
+ ['First Tilt',250,240,0,0,0],['Long Reach',750,220,0,0,0],['Small Basket',735,145,0,0,0],
+ ['Heavy Tray',715,220,300,0,0],['Wind Assist',720,200,240,45,0],['Against the Wind',730,210,240,-45,0],
+ ['Moving Basket',710,210,240,0,45],['Careful Landing',745,155,240,0,0],['Low Gravity',730,180,240,0,0],
+ ['Quick Catch',715,165,240,0,65],['Save Your Battery',730,190,240,0,0],['Final Balance',725,150,280,35,40]];
+variants.forEach(([name,x,w,mass,wind,amp],i)=>{
+ const id=LEVELS.length; movingIds.push(id);
+ LEVELS.push({id,world:0,mode:'movable',name,load:'beam',mass:mass||240,movable:true,top:325,walls:boxWalls(x===250?625:x,w),wind, movingVessel:amp?{amp,speed:0.8}:null,gravity:i===8?280:470,startEnergy:i===10?25:100,loan:mass>=280?['heavy']:[],diff:i<3?'Easy':i<7?'Normal':'Hard',hint:'Keep the ball on the tray until you are near the basket. Slide the magnets slowly to tip the tray.'});
+});
+const paths=[liftIds,movingIds];
+const playableIds=paths.flat();
+// Fixed targets, based on Standard magnets unless a mission loans specialist magnets.
+const magnetTargets=[3,3,3,3,4,2,2,3,3,3,3,3,3,3,2,3,3,2,3,2,2,3,3,3,3,3,2,2,3,3,3,4,3,3,3,3,2,3,3,3];
+function recommendedMagnets(l){return l.target ?? magnetTargets[l.id] ?? Math.min(5,Math.max(1,Math.ceil(l.mass/95)));}
+for(const l of LEVELS){ l.loan=(l.loan||[]).filter(x=>MAGNET_TYPES[x]); }
+for(const id of liftIds){const l=LEVELS[id]; l.mode=l.assembly?'assembly':'classic';}
+// Curated progression; specialist equipment is loaned for the mission.
+const liftMass=[80,170,240,350,420,160,140,180,240,250,200,450,170,120,300];
+liftIds.forEach((id,i)=>{const l=LEVELS[id]; l.mass=liftMass[i]; l.gravity=470; l.allowed=['standard']; l.loan=[]; l.target=Math.ceil(l.mass/95); l.diff=i<4?'Easy':i<10?'Normal':'Hard'; l.hint=`Use ${l.target} Standard magnets or fewer. Place them over the steel, lift and lower into the basket.`;});
+Object.assign(LEVELS[0],{name:'First Lift',load:'chunk'});
+Object.assign(LEVELS[3],{load:'beam',walls:boxWalls(745,230,315)});
+Object.assign(LEVELS[4],{load:'beam',walls:boxWalls(745,235,315)});
+Object.assign(LEVELS[8],{target:3,hint:'Join both pieces with connectors, then lift and deliver them.'});
+Object.assign(LEVELS[11],{hint:'The right side is heavier. Move magnets toward that side.'});
+Object.assign(LEVELS[12],{hint:'Lower the fragile object gently into the basket.'});
+Object.assign(LEVELS[13],{load:'beam',walls:boxWalls(745,245,315),hint:'Spread five Standard magnets across the long steel.'});
+Object.assign(LEVELS[10],{name:'Catch the Moving Basket',movingVessel:{amp:55,speed:.65},hint:'Follow the basket and lower the steel before releasing.'});
+Object.assign(LEVELS[16],{name:'Conveyor Pickup',startEnergy:100,conveyor:{x1:65,x2:390,speed:36},hint:'Catch the steel on the moving belt.'});
+Object.assign(LEVELS[27],{name:'Factory Relay',mass:250,target:3,relay:true,load:'beam',comOffsetX:0,wind:0,startEnergy:100,conveyor:{x1:65,x2:300,speed:25},movingVessel:{amp:30,vertical:24,speed:.55,irregular:true},walls:boxWalls(745,235,285),hint:'Deliver to each transfer platform, then use the next crane. The final basket moves.'});
+movingIds.forEach((id,i)=>{const l=LEVELS[id]; l.gravity=470; l.mass=[85,165,245,175,265,340,180,250,345,170,250,180,345,240,350][i]; l.allowed=['standard'];l.loan=[];l.target=Math.ceil(l.mass/95);l.trayHalf=[82,82,82,70,76,90,65,82,90,72,82,65,90,76,90][i];l.ballGrip=[3.4,3.1,2.8,2.6,2.4,3.8,2.2,2.5,3.2,2.1,2.6,2.0,3.1,2.4,2.0][i];l.ballWeight=.18+i*.018;l.hint=`Use ${l.target} magnets or fewer. Keep the tray attached and use A/D to roll only the ball into the basket.`;if(i>=8){l.movingVessel={amp: i%2?35:0,vertical: i%3?25:0,speed:.45+i*.025,irregular:i>=12};} });
+// A relay uses successive bounded work zones and physical transfer shelves.
+let relayStage=0, relayShelves=[], relayRanges=[], relayFinal=null, shiftRequest=0, vesselOffsetY=0, vesselDX=0,vesselDY=0;
+function relaySetup(){relayStage=0;relayShelves=[];relayRanges=[];relayFinal=null;if(!currentLevel.relay)return;const seed=Number(currentLevel.relaySeed||currentLevel.id+71);const n=2+seed%2;for(let i=0;i<n-1;i++){const x= n===2?450:335+i*220;const y=350-((seed+i*17)%3)*20;relayShelves.push([x-100,y,x+100,y]);}relayRanges=Array.from({length:n},(_,i)=>[i===0?110:relayShelves[i-1][0]+35,i===n-1?790:relayShelves[i][2]-35]);relayFinal=currentLevel.walls;}
+function relayAdvance(){relayStage++;magOn=false;attached=false;engagedMags=[];craneX=Math.max(relayRanges[relayStage][0],Math.min(relayRanges[relayStage][1],loadX));craneY=100;shiftRequest=shiftApplied=0;$('shiftSlider').value=0;goalHold=0;setMsg(`Crane ${relayStage+1}/${relayRanges.length}: collect the object from the transfer platform.`);$('quickGoal').textContent=`Your goal: Crane ${relayStage+1}/${relayRanges.length} — ${relayStage===relayRanges.length-1?'deliver to the moving basket':'deliver to the next platform'}`;}
+function pathOf(id){return paths.find(p=>p.includes(id))||liftIds;}
+function levelNumber(id){return pathOf(id).indexOf(id)+1;}
+function nextId(id){const p=pathOf(id);return p[p.indexOf(id)+1];}
+let developerMode=false;
+function unlocked(id){if(developerMode)return playableIds.includes(id);const p=pathOf(id),i=p.indexOf(id);return i===0||!!SAVE.stars[id]||!!SAVE.stars[p[i-1]];}
+/* ============================================================================
+   2. PERSISTENT SAVE SYSTEM (v6.5 + v4.0 Migration)
+   ============================================================================ */
+const SAVE_KEY = 'magnaforge_v5_save';
+function defaultSave(){
+  return {
+    version: 5,
+    credits: 150,
+    unlockedMagnets: ['standard'],
+    stars: {},        // levelId -> 1..3
+    bestCredits: {},  // levelId -> max credits already paid out (prevents farming)
+    achievements: [],
+    lastLevel: 0,
+    settings: {
+      muted: false, sfxVol: 80, ambVol: 60,
+      aim: true, vectors: false, com: false, shake: true, highContrast: false, colorblind: true
+    }
+  };
+}
+let SAVE = loadSave();
+function loadSave(){
+  let data = defaultSave();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      data = { ...data, ...parsed, settings: { ...data.settings, ...(parsed.settings||{}) } };
+    } else {
+      // Migrate v4.0 stars if present
+      const v4Map = [0,1,2,3,4,5,6,7,8,22,23,24];
+      v4Map.forEach((lvlId, v4Idx)=>{
+        const s = +localStorage.getItem('mf40_stars_'+v4Idx) || 0;
+        if(s > 0) data.stars[lvlId] = s;
+      });
+    }
+  } catch(e){}
+  return data;
+}
+function persistSave(){
+  if(developerMode)return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch(e){}
+}
+function totalStars(){ return playableIds.reduce((a,id)=>a+Math.max(0,Math.min(3,+SAVE.stars[id]||0)),0); }
+function completedCount(){ return playableIds.filter(k=>SAVE.stars[k]>0).length; }
+function currentRank(){
+  const s = totalStars();
+  let r = RANKS[0].name;
+  for(const rk of RANKS) if(s >= rk.stars) r = rk.name;
+  return r;
+}
+function unlockAchievement(id){
+  if(SAVE.achievements.includes(id)) return;
+  SAVE.achievements.push(id);
+  const a = ACHIEVEMENTS.find(x=>x.id===id);
+  if(a) void a;
+  persistSave();
+}
+
+/* ============================================================================
+   3. WEB AUDIO API PROCEDURAL SOUND ENGINE
+   ============================================================================ */
+let AC=null, humOsc=null, humGain=null;
+function initAudio(){
+  if(AC){ if(AC.state==='suspended') AC.resume(); return; }
+  try{
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    humOsc = AC.createOscillator();
+    humOsc.type = 'sawtooth';
+    humOsc.frequency.value = 52;
+    const lp = AC.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 240;
+    humGain = AC.createGain(); humGain.gain.value = 0;
+    humOsc.connect(lp); lp.connect(humGain); humGain.connect(AC.destination);
+    humOsc.start();
+  }catch(e){ AC=null; }
+}
+window.addEventListener('pointerdown', initAudio, {passive:true});
+window.addEventListener('keydown', initAudio, {passive:true});
+
+function playTone(freq, dur, type='sine', vol=0.14, slide=0){
+  if(!AC || SAVE.settings.muted) return;
+  const sfxScale = SAVE.settings.sfxVol / 100;
+  if(sfxScale <= 0) return;
+  try{
+    const t = AC.currentTime;
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(25, freq+slide), t+dur);
+    g.gain.setValueAtTime(vol * sfxScale, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+function updateHum(active, powerPct, magCount, isAttached){
+  if(!AC || !humGain) return;
+  const ambScale = SAVE.settings.muted ? 0 : (SAVE.settings.ambVol / 100);
+  const t = AC.currentTime;
+  const target = active ? (0.015 + 0.032 * (powerPct/100) * Math.min(1, magCount/3)) * ambScale : 0;
+  humGain.gain.setTargetAtTime(target, t, 0.08);
+  humOsc.frequency.setTargetAtTime(44 + powerPct*0.22 + (isAttached?10:0), t, 0.1);
+}
+
+/* ============================================================================
+   4. UI HELPERS & NAVIGATION
+   ============================================================================ */
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(text){
+  const el = $('toast');
+  el.textContent = text; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.hidden = true; }, 2800);
+}
+function showModal(html){
+  $('modalContent').innerHTML = html;
+  $('modalBackdrop').hidden = false;
+}
+function closeModal(){ $('modalBackdrop').hidden = true; }
+$('modalBackdrop').addEventListener('click', e=>{ if(e.target === $('modalBackdrop') && activeScreen !== 'gameScreen') closeModal(); });
+
+let activeScreen = 'menuScreen';
+function navigate(screenId){
+  document.querySelectorAll('.screen').forEach(s => s.hidden = (s.id !== screenId));
+  activeScreen = screenId;
+  $('devBanner').hidden=!developerMode;
+  for(const id of ['devPrev','devList','devNext','devFreeze']) $(id).hidden=!developerMode;
+  if(screenId === 'menuScreen') refreshMenuUI();
+  if(screenId === 'campaignScreen') renderCampaign();
+  if(screenId === 'workshopScreen') renderWorkshop();
+  if(screenId === 'modesScreen') renderModes();
+  if(screenId === 'achievementsScreen') renderAchievements();
+  if(screenId === 'settingsScreen') syncSettingsUI();
+  document.querySelectorAll('.hud-credits').forEach(e=>e.textContent = SAVE.credits);
+  document.querySelectorAll('.hud-stars').forEach(e=>e.textContent = totalStars() + ' / ' + (playableIds.length*3));
+}
+document.querySelectorAll('[data-nav]').forEach(btn=>{
+  btn.onclick = ()=> navigate(btn.dataset.nav);
+});
+
+/* ============================================================================
+   5. MAIN MENU ANIMATED CANVAS & UI
+   ============================================================================ */
+const menuBg = $('menuBg'), mctx = menuBg.getContext('2d');
+let menuSparks = [];
+function resizeMenuBg(){
+  const dpr = Math.min(2, window.devicePixelRatio||1);
+  menuBg.width = window.innerWidth * dpr;
+  menuBg.height = window.innerHeight * dpr;
+  mctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize', resizeMenuBg);
+resizeMenuBg();
+
+function drawMenuBg(t){
+  const w = window.innerWidth, h = window.innerHeight;
+  const g = mctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#08111b'); g.addColorStop(0.55,'#162c3f'); g.addColorStop(1,'#2c221b');
+  mctx.fillStyle = g; mctx.fillRect(0,0,w,h);
+
+  // Subtle industrial grid
+  mctx.strokeStyle = 'rgba(94,234,208,0.04)'; mctx.lineWidth = 1;
+  for(let x=0;x<w;x+=48){ mctx.beginPath(); mctx.moveTo(x,0); mctx.lineTo(x,h); mctx.stroke(); }
+  for(let y=0;y<h;y+=48){ mctx.beginPath(); mctx.moveTo(0,y); mctx.lineTo(w,y); mctx.stroke(); }
+
+  // Animated Gantry Crane on right half
+  const cx = w * 0.72 + Math.sin(t*0.5)*70;
+  const cy = h * 0.28 + Math.sin(t*0.8)*12;
+  const sway = Math.sin(t*1.1)*0.09;
+
+  // Overhead beam
+  mctx.fillStyle = '#5f4e32'; mctx.fillRect(0, 62, w, 16);
+  mctx.fillStyle = '#c9a962'; mctx.fillRect(0, 62, w, 4);
+  // Trolley
+  mctx.fillStyle = '#d4a348'; mctx.fillRect(cx-32, 52, 64, 28);
+  mctx.strokeStyle = '#aab8c4'; mctx.lineWidth = 3;
+  mctx.beginPath(); mctx.moveTo(cx, 80); mctx.lineTo(cx, cy); mctx.stroke();
+  // Spreader beam
+  mctx.fillStyle = '#8fa1ad'; mctx.fillRect(cx-95, cy, 190, 14);
+  // Magnetic glow
+  const rg = mctx.createRadialGradient(cx, cy+26, 8, cx, cy+26, 120);
+  rg.addColorStop(0,'rgba(94,234,208,0.35)'); rg.addColorStop(1,'rgba(94,234,208,0)');
+  mctx.fillStyle = rg; mctx.fillRect(cx-120, cy-94, 240, 240);
+
+  // Magnets & Swaying Steel Load
+  mctx.save();
+  mctx.translate(cx, cy+24);
+  mctx.rotate(sway);
+  for(const ox of [-55, 0, 55]){
+    mctx.fillStyle = '#d55e52'; mctx.fillRect(ox-10, -10, 10, 14);
+    mctx.fillStyle = '#4f8fc4'; mctx.fillRect(ox, -10, 10, 14);
+  }
+  const lg = mctx.createLinearGradient(0, 8, 0, 64);
+  lg.addColorStop(0,'#cfdbe2'); lg.addColorStop(1,'#536775');
+  mctx.fillStyle = lg; mctx.fillRect(-85, 8, 170, 54);
+  mctx.strokeStyle = '#e8f1f6'; mctx.lineWidth = 2; mctx.strokeRect(-85, 8, 170, 54);
+  mctx.fillStyle = '#182836'; mctx.font = 'bold 13px system-ui'; mctx.textAlign = 'center';
+  mctx.fillText('MAGNAFORGE STEEL · 240 kg', 0, 40);
+  mctx.restore();
+
+  // Drifting sparks
+  if(Math.random() < 0.25) menuSparks.push({ x: w*0.5 + Math.random()*w*0.5, y: h, vx:(Math.random()-.5)*30, vy:-40-Math.random()*70, life:1 });
+  for(const s of menuSparks){
+    s.x += s.vx*0.016; s.y += s.vy*0.016; s.life -= 0.008;
+    mctx.fillStyle = `rgba(255,196,107,${Math.max(0,s.life)})`;
+    mctx.fillRect(s.x, s.y, 2.5, 2.5);
+  }
+  menuSparks = menuSparks.filter(s=>s.life>0);
+}
+
+function refreshMenuUI(){
+  $('menuRank').textContent = currentRank();
+  $('menuCredits').textContent = SAVE.credits;
+  $('menuStars').textContent = `${totalStars()} / ${playableIds.length*3}`;
+  $('menuPct').textContent = Math.round(completedCount()/playableIds.length*100) + '%';
+  $('achCountLbl').textContent = `${SAVE.achievements.length} / ${ACHIEVEMENTS.length} Unlocked`;
+  const nextLvl = LEVELS[playableIds.includes(SAVE.lastLevel)?SAVE.lastLevel:0];
+  $('continueSub').textContent = `${pathOf(nextLvl.id)===liftIds?"Lift & Drop":"Moving Body"} · Level ${levelNumber(nextLvl.id)} · ${nextLvl.name}`;
+  $('dailyDateLbl').textContent = new Date().toISOString().slice(0,10);
+  $('menuMuteBtn').textContent = 'Sound: ' + (SAVE.settings.muted ? 'OFF' : 'ON');
+}
+
+$('btnDeveloper').onclick=()=>{
+ developerMode=!developerMode;
+ $('btnDeveloper').querySelector('strong').textContent='Developer Mode: '+(developerMode?'ON':'OFF');
+ if(developerMode){selectedWorld=0;navigate('campaignScreen');}else{SAVE=loadSave();refreshMenuUI();}
+};
+$('devList').onclick=()=>{closeModal();keys={};navigate('campaignScreen');};
+function devStep(delta){const p=pathOf(currentLevel.id),i=p.indexOf(currentLevel.id)+delta;if(i>=0&&i<p.length){closeModal();startCampaignLevel(p[i]);}}
+$('devPrev').onclick=()=>devStep(-1);
+$('devNext').onclick=()=>devStep(1);
+$('devFreeze').onclick=()=>{paused=!paused;keys={};$('devFreeze').textContent=paused?'Run simulation':'Freeze simulation';};
+$('btnContinue').onclick = ()=> startCampaignLevel(SAVE.lastLevel || 0);
+$('btnCampaign').onclick = ()=> {selectedWorld=0;navigate('campaignScreen');};
+$('btnWorkshop').onclick = ()=> navigate('workshopScreen');
+$('btnModes').onclick = ()=> {selectedWorld=1;navigate('campaignScreen');};
+$('btnDaily').onclick = ()=> startDailyChallenge();
+$('btnSandbox').onclick = ()=> startSandbox();
+$('btnAchievements').onclick = ()=> navigate('achievementsScreen');
+$('btnSettings').onclick = ()=> navigate('settingsScreen');
+$('menuMuteBtn').onclick = ()=>{
+  SAVE.settings.muted = !SAVE.settings.muted;
+  persistSave(); refreshMenuUI();
+};
+
+/* ============================================================================
+   6. LEVEL SELECT, WORKSHOP, MODES, ACHIEVEMENTS, SETTINGS RENDERING
+   ============================================================================ */
+let selectedWorld = 0;
+function renderCampaign(){
+ const names=['Lift & Drop','Moving Body'];
+ $('worldTabs').innerHTML='';
+ paths.forEach((p,i)=>{const b=document.createElement('button');b.className='world-tab'+(i===selectedWorld?' active':'');b.textContent=names[i]+' · '+p.filter(id=>SAVE.stars[id]).length+'/15';b.onclick=()=>{selectedWorld=i;renderCampaign();};$('worldTabs').append(b);});
+ $('worldBanner').innerHTML=`<div><h3>${names[selectedWorld]}</h3><p>${selectedWorld?'Keep the ball safe, then roll it into the basket.':'Pick up steel and fit it into the basket.'}</p></div>`;
+ const grid=$('levelGrid');grid.innerHTML='';
+ paths[selectedWorld].forEach((id,i)=>{const l=LEVELS[id],st=Math.max(0,Math.min(3,+SAVE.stars[id]||0)),open=unlocked(id);const b=document.createElement('button');b.className='level-card'+(open?'':' locked');b.disabled=!open;b.innerHTML=`<div class="lvl-top">LEVEL ${i+1} · ${i<5?'Beginner':i<10?'Intermediate':'Advanced'}</div><div class="lvl-name">${l.name}</div><div class="stars">${'★'.repeat(st)+'☆'.repeat(3-st)}</div><small>${open?l.mass+' kg · Goal: '+recommendedMagnets(l)+' magnets':'Complete the previous level to unlock'}</small>`;b.onclick=()=>startCampaignLevel(id);grid.append(b);});
+}
+function renderWorkshop(){
+  const grid = $('workshopGrid'); grid.innerHTML = '';
+  Object.values(MAGNET_TYPES).forEach(m=>{
+    const owned = SAVE.unlockedMagnets.includes(m.id);
+    const div = document.createElement('div');
+    div.className = 'shop-card' + (owned ? ' owned' : '');
+    div.innerHTML = `
+      <div class="mag-preview">
+        <div style="width:${m.width*1.8}px;height:26px;background:linear-gradient(90deg,#d55e52 50%,#4f8fc4 50%);border-top:5px solid ${m.color};border-radius:4px;display:flex;align-items:center;justify-content:space-around;font-size:10px;font-weight:700;color:#fff">
+          <span>N</span><span>S</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>${m.name} Magnet</strong>
+        <span class="tag" style="color:${m.color}">${m.ability}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">${m.desc}</div>
+      <div>
+        <div class="stat-row"><span>Capacity</span><b>${m.cap} kg</b></div>
+        <div class="stat-bar"><div style="width:${Math.min(100,m.cap/180*100)}%;background:${m.color}"></div></div>
+      </div>
+      <div>
+        <div class="stat-row"><span>Energy Efficiency</span><b>${m.drain===0?'Infinite':(1/m.drain).toFixed(1)+'x'}</b></div>
+        <div class="stat-bar"><div style="width:${m.drain===0?100:Math.min(100,(1/m.drain)/2.2*100)}%;background:#7bf09b"></div></div>
+      </div>
+      <div style="margin-top:auto;padding-top:6px">
+        ${owned
+          ? `<button disabled style="width:100%">✓ Unlocked & Ready</button>`
+          : `<button class="amber" style="width:100%" data-buy="${m.id}">Unlock · ${m.cost} coins</button>`}
+      </div>
+    `;
+    const buyBtn = div.querySelector('[data-buy]');
+    if(buyBtn){
+      buyBtn.onclick = ()=>{
+        if(SAVE.credits < m.cost){ toast(`Need ${m.cost - SAVE.credits} more coins!`); return; }
+        SAVE.credits -= m.cost;
+        SAVE.unlockedMagnets.push(m.id);
+        if(SAVE.unlockedMagnets.length >= 4) unlockAchievement('shopaholic');
+        persistSave();
+        playTone(660, 0.2, 'triangle', 0.16, 220);
+        toast(`Unlocked ${m.name} Magnet!`);
+        renderWorkshop();
+        document.querySelectorAll('.hud-credits').forEach(e=>e.textContent = SAVE.credits);
+      };
+    }
+    grid.appendChild(div);
+  });
+}
+
+function renderModes(){
+  const grid = $('modesGrid'); grid.innerHTML = '';
+  MODES_META.forEach(m=>{
+    const matching = LEVELS.filter(l=>l.mode===m.id);
+    const card = document.createElement('button');
+    card.className = 'shop-card';
+    card.style.textAlign = 'left';
+    card.innerHTML = `
+      <strong style="font-size:16px;color:var(--acc)">${m.name}</strong>
+      <div style="font-size:12px;color:var(--muted)">${m.desc}</div>
+      <div style="margin-top:auto;font-size:11px;color:var(--amb)">${m.id==='sandbox' ? 'Open Creative Lab →' : `${matching.length} Campaign Missions →`}</div>
+    `;
+    card.onclick = ()=>{
+      if(m.id==='sandbox') startSandbox();
+      else if(matching.length) startCampaignLevel(matching[0].id);
+    };
+    grid.appendChild(card);
+  });
+}
+
+function renderAchievements(){
+  $('achRank').textContent = currentRank();
+  const grid = $('achievementsGrid'); grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(a=>{
+    const done = SAVE.achievements.includes(a.id);
+    const div = document.createElement('div');
+    div.className = 'shop-card' + (done ? ' owned' : '');
+    div.style.opacity = done ? '1' : '0.6';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>${done ? '🏆 ' : '🔒 '}${a.name}</strong>
+        <span class="tag">${done ? 'UNLOCKED' : 'LOCKED'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">${a.desc}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function syncSettingsUI(){
+  const s = SAVE.settings;
+  $('setMute').textContent = 'Sound: ' + (s.muted ? 'OFF' : 'ON');
+  $('setSfxVol').value = s.sfxVol; $('sfxVolVal').textContent = s.sfxVol + '%';
+  $('setAmbVol').value = s.ambVol; $('ambVolVal').textContent = s.ambVol + '%';
+  $('setAim').checked = s.aim;
+  $('setVectors').checked = s.vectors;
+  $('setCom').checked = s.com;
+  $('setShake').checked = s.shake;
+  $('setHighContrast').checked = s.highContrast;
+  $('setColorblind').checked = s.colorblind;
+  document.body.classList.toggle('high-contrast', !!s.highContrast);
+}
+$('setMute').onclick = ()=>{ SAVE.settings.muted = !SAVE.settings.muted; persistSave(); syncSettingsUI(); };
+$('setSfxVol').oninput = e=>{ SAVE.settings.sfxVol = +e.target.value; persistSave(); syncSettingsUI(); };
+$('setAmbVol').oninput = e=>{ SAVE.settings.ambVol = +e.target.value; persistSave(); syncSettingsUI(); };
+$('setAim').onchange = e=>{ SAVE.settings.aim = e.target.checked; persistSave(); };
+$('setVectors').onchange = e=>{ SAVE.settings.vectors = e.target.checked; persistSave(); };
+$('setCom').onchange = e=>{ SAVE.settings.com = e.target.checked; persistSave(); };
+$('setShake').onchange = e=>{ SAVE.settings.shake = e.target.checked; persistSave(); };
+$('setHighContrast').onchange = e=>{ SAVE.settings.highContrast = e.target.checked; persistSave(); syncSettingsUI(); };
+$('setColorblind').onchange = e=>{ SAVE.settings.colorblind = e.target.checked; persistSave(); };
+
+$('btnExportSave').onclick = ()=>{
+  const box = $('saveJsonBox');
+  box.style.display = 'block';
+  box.value = JSON.stringify(SAVE);
+  box.select();
+  try { document.execCommand('copy'); toast('Save JSON copied to clipboard!'); } catch(e){ toast('Save JSON ready to copy.'); }
+};
+$('btnImportSave').onclick = ()=>{
+  const box = $('saveJsonBox');
+  if(box.style.display === 'none'){ box.style.display = 'block'; box.focus(); toast('Paste save JSON and click Import again.'); return; }
+  try{
+    const parsed = JSON.parse(box.value.trim());
+    if(typeof parsed.credits !== 'number') throw new Error('Invalid save');
+    SAVE = { ...defaultSave(), ...parsed };
+    persistSave(); syncSettingsUI(); toast('Save imported successfully!');
+  }catch(e){ toast('Invalid Save JSON.'); }
+};
+$('btnResetSave').onclick = ()=>{
+  showModal(`
+    <h2>Reset All Progress?</h2>
+    <p style="color:var(--muted)">This will clear all earned stars, credits, unlocked magnets, and achievements.</p>
+    <div class="modal-actions">
+      <button onclick="document.getElementById('modalBackdrop').hidden=true">Cancel</button>
+      <button class="danger" id="confirmResetBtn">Yes, Reset Save</button>
+    </div>
+  `);
+  $('confirmResetBtn').onclick = ()=>{
+    SAVE = defaultSave(); persistSave(); closeModal(); syncSettingsUI(); toast('Progress reset.');
+  };
+};
+
+/* ============================================================================
+   7. CORE PHYSICS & GAMEPLAY ENGINE
+   ============================================================================ */
+const canvas = $('scene'), ctx = canvas.getContext('2d');
+const W = 900, H = 500, BEAM_HALF = 105;
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+canvas.width = W * DPR; canvas.height = H * DPR;
+
+// Procedural Brushed Steel Texture
+const noiseSteel = (()=>{
+  const c = document.createElement('canvas'); c.width = c.height = 128 * DPR;
+  const g = c.getContext('2d'); g.scale(DPR, DPR);
+  let q = 7; const R = ()=>(q = q*16807 % 2147483647)/2147483647;
+  for(let i=0;i<240;i++){
+    const x=R()*128, y=R()*128, l=8+R()*46, a=0.03+R()*0.08;
+    g.fillStyle = R()<0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`;
+    g.fillRect(x,y,l,0.8); g.fillRect(x-128,y,l,0.8);
+  }
+  const pt = ctx.createPattern(c, 'repeat');
+  if(pt.setTransform) pt.setTransform(new DOMMatrix().scale(1/DPR));
+  return pt;
+})();
+
+// Procedural World Backdrops (Cached per theme)
+const worldBackdrops = {};
+function getWorldBackdrop(theme){
+  if(worldBackdrops[theme]) return worldBackdrops[theme];
+  const c = document.createElement('canvas'); c.width = W*DPR; c.height = H*DPR;
+  const b = c.getContext('2d'); b.scale(DPR, DPR);
+  let q = theme.charCodeAt(0)*13 + 7;
+  const R = ()=>(q = q*16807 % 2147483647)/2147483647;
+
+  // Sky gradient by world
+  let g = b.createLinearGradient(0,0,0,420);
+  if(theme==='foundry'){ g.addColorStop(0,'#0c1826'); g.addColorStop(0.55,'#264356'); g.addColorStop(1,'#c78855'); }
+  else if(theme==='harbor'){ g.addColorStop(0,'#0c1b2e'); g.addColorStop(0.6,'#2b5575'); g.addColorStop(1,'#e08e5a'); }
+  else if(theme==='recycling'){ g.addColorStop(0,'#0d1c1b'); g.addColorStop(0.6,'#1f4239'); g.addColorStop(1,'#5f7a49'); }
+  else if(theme==='lab'){ g.addColorStop(0,'#071422'); g.addColorStop(0.6,'#0e2f44'); g.addColorStop(1,'#175063'); }
+  else if(theme==='arctic'){ g.addColorStop(0,'#0f2438'); g.addColorStop(0.6,'#3d6c8f'); g.addColorStop(1,'#b8dced'); }
+  else { g.addColorStop(0,'#03060c'); g.addColorStop(0.7,'#0b1424'); g.addColorStop(1,'#1c2533'); }
+  b.fillStyle = g; b.fillRect(0,0,W,420);
+
+  // Stars / Moon / Earth
+  if(theme==='lunar' || theme==='foundry' || theme==='arctic'){
+    for(let i=0;i<75;i++){ b.fillStyle=`rgba(255,255,255,${0.2+R()*0.6})`; b.fillRect(R()*W, R()*220, 1.4, 1.4); }
+  }
+  if(theme==='lunar'){
+    // Earth in sky
+    const eg = b.createRadialGradient(710,105,6,720,115,44);
+    eg.addColorStop(0,'#7fd4ff'); eg.addColorStop(0.6,'#246bb3'); eg.addColorStop(1,'#0b2240');
+    b.fillStyle = eg; b.beginPath(); b.arc(720,115,42,0,Math.PI*2); b.fill();
+    b.fillStyle = 'rgba(130,220,140,0.45)'; b.beginPath(); b.arc(712,108,14,0,Math.PI*2); b.fill();
+    b.beginPath(); b.arc(734,124,10,0,Math.PI*2); b.fill();
+  }
+  if(theme==='lab'){
+    b.strokeStyle = 'rgba(94,234,208,0.08)'; b.lineWidth = 1;
+    for(let x=0;x<W;x+=36){ b.beginPath(); b.moveTo(x,0); b.lineTo(x,420); b.stroke(); }
+    for(let y=0;y<420;y+=36){ b.beginPath(); b.moveTo(0,y); b.lineTo(W,y); b.stroke(); }
+  }
+  // Silhouettes
+  b.fillStyle = theme==='arctic' ? '#2c4c66' : theme==='lunar' ? '#2a3340' : '#122230';
+  let sx = 0;
+  while(sx < W){
+    const sw = 36 + R()*55, sh = 45 + R()*95;
+    if(theme==='arctic' || theme==='lunar'){
+      b.beginPath(); b.moveTo(sx,420); b.lineTo(sx+sw/2,420-sh); b.lineTo(sx+sw,420); b.fill();
+    } else {
+      b.fillRect(sx, 420-sh, sw, sh);
+    }
+    sx += sw + R()*12;
+  }
+
+  // Floor
+  g = b.createLinearGradient(0,420,0,H);
+  if(theme==='arctic'){ g.addColorStop(0,'#9fd0e8'); g.addColorStop(1,'#3a627d'); }
+  else if(theme==='lunar'){ g.addColorStop(0,'#636d78'); g.addColorStop(1,'#2a3038'); }
+  else { g.addColorStop(0,'#46515a'); g.addColorStop(1,'#161c21'); }
+  b.fillStyle = g; b.fillRect(0,420,W,80);
+
+  // Hazard stripe
+  b.fillStyle = theme==='arctic' ? '#6ec6ff' : '#d4b04a'; b.fillRect(0,420,W,7);
+  b.fillStyle = '#1d2328';
+  for(let x=-10;x<W;x+=22){ b.beginPath(); b.moveTo(x,427); b.lineTo(x+8,420); b.lineTo(x+16,420); b.lineTo(x+8,427); b.fill(); }
+
+  // Pickup zone
+  b.setLineDash([8,6]); b.strokeStyle='rgba(226,193,90,.8)'; b.lineWidth=2; b.strokeRect(70,434,150,42); b.setLineDash([]);
+  b.fillStyle='rgba(226,193,90,.85)'; b.font='bold 12px system-ui'; b.fillText('PICKUP ZONE',102,460);
+
+  worldBackdrops[theme] = c;
+  return c;
+}
+
+// Game State
+let currentLevel = LEVELS[0];
+let isDaily = false, isSandbox = false;
+let paused = false, won = false, failed = false, failReason = '';
+let simTime = 0, slowMo = false;
+let gravity = 470, friction = 3.2, windForce = 0;
+
+// Crane & Magnets
+let craneX = 175, craneY = 185, masterPower = 100, magOn = false, energy = 100;
+let magnets = []; // { x, type, power:100, active:true, polarity:'N', pulseCd:0 }
+let undoStack = [], redoStack = [];
+let selectedMagType = 'standard';
+let drag = null; // { kind:'move'|'new'|'joint', ... }
+let keys = {};
+
+// Object Rigid Body
+let loadX = 175, loadY = 390, vx = 0, vy = 0, loadAngle = 0, angVel = 0;
+let attached = false, hasLifted = false, restTime = 0, dropTime = 0, goalHold=0;
+let attachmentOffset = 0, beamAttachOffset = 0, gripY = 23, liftSide = '—';
+let engagedMags = [];
+let fragileDamage = 0;
+
+// Assembly Mode State
+let bodies = [], heldBodies = [], joints = [], detachedJoints = [], joined = false, overloadStart = null, deliveryAttempt = false;
+
+// Movable Body (Ball) State
+let ballU = 0, ballSpeed = 0, ballLost = false, ballX = 0, ballY = 0, ballVX = 0, ballVY = 0, prevPlatVX = 0, ballRest = 0, ballSpin = 0, trail = [];
+let shiftApplied = 0;
+
+// Environmental / Extra Objects
+let vesselOffsetX = 0;
+let debrisBodies = [];
+let blackoutOff = false;
+
+// Hints / Assists / FX
+let hintCount = 0, autoUsed = 0, peakMagnetsUsed = 0;
+let indSignature = "";
+let fx = [], shake = 0, lastImpact = 0, fxAtt = false;
+
+function loadVertices(shapeName){
+  const shapes = {
+    block:  [[-68,-23],[68,-23],[68,23],[-68,23]],
+    beam:   [[-82,-15],[82,-15],[82,15],[-82,15]],
+    slender:[[-55,-8],[55,-8],[55,8],[-55,8]],
+    diamond:[[-55,0],[-28,-12],[28,-12],[55,0],[28,12],[-28,12]],
+    wedge:  [[-48,-22],[48,-22],[35,22],[-35,22]],
+    chunk:  [[-42,-19],[32,-19],[52,-4],[38,19],[-38,19],[-52,-4]]
+  };
+  const th=currentLevel.trayHalf||82; return currentLevel.movable ? [[-th,-28],[th,-28],[th,28],[-th,28]] : (shapes[shapeName || currentLevel.load] || shapes.block);
+}
+function worldVertices(){
+  const c = Math.cos(loadAngle), s = Math.sin(loadAngle);
+  return loadVertices().map(([x,y])=>({ x: loadX + x*c - y*s, y: loadY + 5 + x*s + y*c }));
+}
+function getVesselWalls(){
+  return currentLevel.walls.map(([ax,ay,bx,by])=>[ax+vesselOffsetX, ay+vesselOffsetY, bx+vesselOffsetX, by+vesselOffsetY]);
+}
+function vesselBoundsX(){
+  const ws = getVesselWalls();
+  return [Math.min(...ws.map(w=>Math.min(w[0],w[2])))+16, Math.max(...ws.map(w=>Math.max(w[0],w[2])))-16];
+}
+
+function wallOverlap(poly, wall){
+  const [ax,ay,bx,by] = wall, len = Math.hypot(bx-ax,by-ay), tx=(bx-ax)/len, ty=(by-ay)/len, nx=-ty, ny=tx, r=8.5;
+  const box = [{x:ax-r*tx+r*nx,y:ay-r*ty+r*ny},{x:bx+r*tx+r*nx,y:by+r*ty+r*ny},{x:bx+r*tx-r*nx,y:by+r*ty-r*ny},{x:ax-r*tx-r*nx,y:ay-r*ty-r*ny}];
+  for(const shape of [poly, box]){
+    for(let i=0;i<shape.length;i++){
+      const a=shape[i], b=shape[(i+1)%shape.length], x=b.y-a.y, y=a.x-b.x;
+      const p=poly.map(v=>v.x*x+v.y*y), q=box.map(v=>v.x*x+v.y*y);
+      if(Math.max(...p)<=Math.min(...q) || Math.max(...q)<=Math.min(...p)) return false;
+    }
+  }
+  return true;
+}
+function blocked(){
+  const poly = worldVertices();
+  if(getVesselWalls().some(w=>wallOverlap(poly,w))) return true;
+  if(currentLevel.ramps && currentLevel.ramps.some(w=>wallOverlap(poly,w))) return true;
+  if(relayShelves.some(w=>wallOverlap(poly,w)))return true;
+  return false;
+}
+function collideWithWalls(wallsList){
+  let hit = false;
+  for(let k=0;k<4;k++){
+    for(const [ax,ay,bx,by] of wallsList){
+      const dx=bx-ax, dy=by-ay, len=Math.hypot(dx,dy), tx=dx/len, ty=dy/len;
+      let nx=-ty, ny=tx;
+      if((loadX-ax)*nx + (loadY+5-ay)*ny < 0){ nx=-nx; ny=-ny; }
+      const verts = worldVertices();
+      let deepest = null;
+      for(const v of verts){
+        const along=(v.x-ax)*tx+(v.y-ay)*ty, d=(v.x-ax)*nx+(v.y-ay)*ny;
+        if(along>=-5 && along<=len+5 && d<8.5 && d>-24 && (!deepest || d<deepest.d)) deepest={...v,d};
+      }
+      if(!deepest) continue;
+      const rX=deepest.x-loadX, rY=deepest.y-loadY-5, cross=rX*ny-rY*nx;
+      loadX += nx*(8.5-deepest.d); loadY += ny*(8.5-deepest.d);
+      const vn = vx*nx + vy*ny + angVel*cross;
+      if(vn < 0){
+        const I=1800, j=-1.12*vn/(1+cross*cross/I);
+        vx += j*nx; vy += j*ny; angVel += j*cross/I;
+      }
+      if(Math.abs(ny)>0.7){ vx*=0.85; angVel*=0.8; }
+      hit = true;
+    }
+  }
+  return hit;
+}
+
+function contactInfo(){
+  const verts = worldVertices();
+  function surfaceAt(x){
+    const ys = [];
+    for(let i=0;i<verts.length;i++){
+      const a=verts[i], b=verts[(i+1)%verts.length];
+      if(x>=Math.min(a.x,b.x) && x<=Math.max(a.x,b.x) && Math.abs(b.x-a.x)>1e-6){
+        ys.push(a.y + (b.y-a.y)*(x-a.x)/(b.x-a.x));
+      }
+    }
+    return ys.length ? Math.min(...ys) : Infinity;
+  }
+  const engaged = magnets.filter(m=>{
+    if(!m.active) return false;
+    if(blackoutOff && m.type !== 'permanent') return false;
+    // Polarity check
+    if(currentLevel.cargoPolarity){
+      if(m.type === 'reversible'){
+        if(m.polarity === currentLevel.cargoPolarity) return false; // Repels instead!
+      } else if(currentLevel.cargoPolarity === 'N'){
+        // Standard magnets have N/S, require opposite reversible on polarity levels
+        return false;
+      }
+    }
+    return Math.abs(craneY + 33 - surfaceAt(craneX + m.x)) < 19;
+  });
+  return { surfaceAt, engaged };
+}
+
+function supportCenter(list){
+ const total=effectiveCapOf(list); return total>0?list.reduce((sum,m)=>sum+m.x*effectiveCapOf([m]),0)/total:0;
+}
+function effectiveCapOf(magList){
+  return magList.reduce((sum, m)=>{
+    if(!m.active) return sum;
+    if((blackoutOff || energy<=0) && m.type !== 'permanent') return sum;
+    if(currentLevel.cargoPolarity && m.type==='reversible' && m.polarity===currentLevel.cargoPolarity) return sum;
+    const spec = MAGNET_TYPES[m.type];
+    const pwr = m.type === 'permanent' ? 1 : (m.power/100) * (masterPower/100);
+    return sum + spec.cap * pwr;
+  }, 0);
+}
+
+/* ============================================================================
+   8. START LEVEL, DAILY CHALLENGE, SANDBOX & UNDO/REDO
+   ============================================================================ */
+function pushUndo(){
+  undoStack.push(JSON.stringify(magnets));
+  if(undoStack.length > 30) undoStack.shift();
+  redoStack = [];
+}
+$('btnUndo').onclick = ()=>{
+  if(magOn || attached || !undoStack.length) return;
+  redoStack.push(JSON.stringify(magnets));
+  magnets = JSON.parse(undoStack.pop());
+  refreshGameUI();
+};
+$('btnRedo').onclick = ()=>{
+  if(magOn || attached || !redoStack.length) return;
+  undoStack.push(JSON.stringify(magnets));
+  magnets = JSON.parse(redoStack.pop());
+  refreshGameUI();
+};
+
+function startCampaignLevel(id){
+  isDaily = false; isSandbox = false;
+  if(!playableIds.includes(id)||!unlocked(id)) id=playableIds.find(x=>unlocked(x)&&!SAVE.stars[x])??0;
+  currentLevel = LEVELS[id]; selectedWorld=pathOf(id)===liftIds?0:1;
+  if(!developerMode){SAVE.lastLevel = currentLevel.id;persistSave();}
+  navigate('gameScreen');
+  resetLevel(false);
+  if(developerMode){paused=true;keys={};$('devFreeze').textContent='Run simulation';}
+}
+
+function startDailyChallenge(){
+  isDaily = true; isSandbox = false;
+  const seedStr = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  let s = parseInt(seedStr, 10) || 20261215;
+  const rnd = ()=>(s = (s * 16807) % 2147483647) / 2147483647;
+  const loads = ['block','beam','chunk','wedge','diamond'];
+  const load = loads[Math.floor(rnd()*loads.length)];
+  const mass = 180 + Math.floor(rnd()*4)*30;
+  const wind = rnd() > 0.4 ? Math.round((rnd()-0.5)*180) : 0;
+  const moving = rnd() > 0.5 ? { amp: 45+Math.floor(rnd()*40), speed: 0.8+rnd()*0.6 } : null;
+  currentLevel = {
+    id: 999, world: Math.floor(rnd()*WORLDS.length), mode: 'classic',
+    name: `Daily Challenge (${new Date().toISOString().slice(0,10)})`,
+    load, mass, wind, movingVessel: moving,
+    walls: [[645,335,645,405],[645,405,835,405],[835,405,835,335]],
+    diff: 'Daily', hint: 'Standardized daily engineering puzzle. Adapt to the wind and vessel motion!'
+  };
+  navigate('gameScreen');
+  resetLevel(false);
+}
+
+function startSandbox(){
+  isDaily = false; isSandbox = true;
+  currentLevel = {
+    id: 998, world: 3, mode: 'sandbox', name: 'Free Play',
+    load: 'block', mass: 220, loan: Object.keys(MAGNET_TYPES),
+    walls: [[645,335,645,405],[645,405,835,405],[835,405,835,335]],
+    diff: 'Creative', hint: 'Experiment freely! Spawn objects, tune gravity/wind, or export custom JSON.'
+  };
+  navigate('gameScreen');
+  resetLevel(false);
+}
+
+
+function goalText(){
+ if(isSandbox) return 'Try magnets and objects freely. There is no required goal.';
+ if(currentLevel.movable) return 'Roll the ball into the green basket. Keep the platform out of the basket.';
+ if(currentLevel.assembly) return 'Join both steel pieces, then lift and deliver them together.';
+ return 'Lift the steel object and drop it into the green basket.';
+}
+function openGuide(inGame){
+ const wasPaused = inGame ? paused : false;
+ if(inGame){paused=true;keys={};}
+ showModal(`<h2>How to play</h2>${inGame?`<p><b>Your goal:</b> ${goalText()}</p>`:''}
+ <ol style="padding-left:22px;line-height:1.8"><li>Tap a magnet to add it to the crane. Drag it to change its position.</li><li>Use the arrow buttons or arrow keys to move the crane.</li><li>Lower the magnets onto the steel. Press Space or tap Magnet to turn them on.</li><li>Lift the object, move over the green basket, then turn magnets off to drop it.</li></ol>
+ <p><b>Need help?</b> Each hint costs 20 mission coins. Green outlines show suggested magnet positions. Each magnet above the recommended count costs 10 coins and exceeding the goal loses the third star. The game counts the most magnets on your crane while switched on, even if you remove them later. Try different setups before switching on for free.</p>
+ <details><summary>Engineering Guide (optional)</summary><p><b>Balance point (center of mass):</b> where the object's weight is centered. Lifting away from it can make the object tilt.</p><p><b>Torque:</b> the turning effect of a force.</p><p><b>Polarity:</b> opposite magnetic poles pull together; matching poles push apart for compatible magnetic cores.</p><p><b>Drop path:</b> a prediction of where a released object may travel.</p><p><b>Adjust Each Magnet:</b> change each magnet's strength or switch it off. Every magnet can also slide left or right.</p></details>
+ <div class="modal-actions"><button class="primary" id="guideDone">${inGame?'Back to mission':'Got it!'}</button></div>`);
+ $('guideDone').onclick=()=>{closeModal();if(inGame)paused=wasPaused;};
+}
+$('btnGuide').onclick=()=>openGuide(false);
+$('btnHow').onclick=()=>openGuide(true);
+
+function resetLevel(keepMagnets = false){
+  const w = WORLDS[currentLevel.world] || WORLDS[0];
+  gravity = currentLevel.gravity ?? w.gravity;
+  friction = w.friction;
+  windForce = currentLevel.wind ?? 0;
+  paused = false; won = false; failed = false; failReason = '';
+  peakMagnetsUsed = 0;
+  simTime = 0; slowMo = false; vesselOffsetX = 0; vesselOffsetY=0; vesselDX=0; vesselDY=0; shiftRequest=0; relaySetup(); blackoutOff = false;
+  craneX = 175; craneY = 185; masterPower = 100; $('masterPower').value = 100;
+  magOn = false; energy = currentLevel.startEnergy || 100;
+  if(!keepMagnets){
+    magnets = []; undoStack = []; redoStack = [];
+    hintCount = 0; autoUsed = 0;
+  }
+  if(currentLevel.allowed) magnets=magnets.filter(m=>currentLevel.allowed.includes(m.type));
+  loadX = 175;
+  loadY = 415 - Math.max(...loadVertices().map(v=>v[1]));
+  vx = 0; vy = 0; loadAngle = 0; angVel = 0;
+  attached = false; hasLifted = false; restTime = 0; dropTime = 0; goalHold=0;
+  attachmentOffset = 0; beamAttachOffset = 0; gripY = 23; liftSide = '—';
+  engagedMags = []; fragileDamage = 0;
+  keys = {}; drag = null; fx = []; trail = [];
+
+  // Assembly reset
+  bodies = [{x:141,y:397,vy:0},{x:330,y:397,vy:0}];
+  heldBodies = []; joints = []; detachedJoints = []; joined = false; overloadStart = null; deliveryAttempt = false;
+
+  // Ball reset
+  ballU = 0; ballSpeed = 0; ballLost = false; ballRest = 0; prevPlatVX = 0; shiftApplied = 0;
+  $('shiftSlider').value = 0; $('shiftVal').textContent = '0';
+
+  // Debris reset
+  debrisBodies = (currentLevel.debris || []).map(d=>({...d, vx:0, vy:0}));
+
+  // UI setup
+  $('gameTitle').textContent = isSandbox ? 'FREE PLAY' : isDaily ? currentLevel.name : `${String(levelNumber(currentLevel.id)).padStart(2,'0')} · ${currentLevel.name.toUpperCase()}`;
+  $('worldPill').textContent = currentLevel.movable?'Moving Body':'Lift & Drop';
+  $('sandboxBar').hidden = !isSandbox;
+  $('assemblyPanel').hidden = !currentLevel.assembly;
+  $('shiftBox').hidden = !(magnets.length>0);
+  $('sbGrav').value = gravity; $('sbWind').value = windForce;
+  $('sbSlow').textContent = 'Slow-Mo: OFF';
+
+  $('btnMag').title='Turn magnets on to pick up steel, or off to drop it.';
+  $('masterPower').title='Change the strength of all powered magnets.';
+  $('btnAutoBal').title='Automatically place magnets. Costs 25 coins and 20 battery points.';
+  $('btnHint').title='Get a tip or reveal suggested magnet positions. Costs 20 coins.';
+  $('shiftSlider').title='Slide magnets to change balance and help roll the ball.';
+  $("quickGoal").textContent = "Your goal: " + goalText();
+  $("indBody").hidden = true; $("toggleIndBtn").textContent = "Show";
+  indSignature = "";
+  buildMagTray();
+  setMsg(currentLevel.movable
+    ? 'Place magnets, lift the tray, then use A/D (or Shift slider) to roll the ball into the basket.'
+    : currentLevel.assembly
+    ? 'Lift Piece B next to Piece A, release, attach Connectors, then deliver both together.'
+    : 'Drag or tap a magnet to place it on the lifting beam. Lower and press Space to energize.');
+  refreshGameUI();
+}
+
+function availableMagnets(){
+  if(currentLevel.allowed && !isSandbox)return currentLevel.allowed.map(id=>MAGNET_TYPES[id]);
+  const set = new Set(developerMode?['standard','eco','precision','heavy']:SAVE.unlockedMagnets);
+  (currentLevel.loan || []).forEach(id=>set.add(id));
+  if(isSandbox) Object.keys(MAGNET_TYPES).forEach(id=>set.add(id));
+  return [...set].map(id=>MAGNET_TYPES[id]).filter(Boolean);
+}
+
+function buildMagTray(){
+  const tray = $('magTray'); tray.innerHTML = '';
+  const avail = availableMagnets();
+  if(!avail.some(m=>m.id===selectedMagType)) selectedMagType = avail[0].id;
+  avail.forEach(m=>{
+    const b = document.createElement('button');
+    b.className = 'mag-btn' + (m.id===selectedMagType ? ' selected' : '');
+    b.style.setProperty('--mcol', m.color);
+    b.innerHTML = `<strong>＋ ${m.name}</strong><small>${m.cap} kg · ${m.drain}x drain</small>`;
+    b.onpointerdown = e=>{
+      if(magOn || attached || magnets.length >= 5) return;
+      selectedMagType = m.id;
+      tray.querySelectorAll(".mag-btn").forEach(el=>el.classList.toggle("selected",el===b));
+      drag = { kind:'new', type:m.id, startX:e.clientX, startY:e.clientY, clientX:e.clientX, clientY:e.clientY };
+      b.setPointerCapture(e.pointerId);
+    };
+    b.onpointercancel = ()=>{drag=null;};
+    b.onpointerup = e=>{
+      if(!drag || drag.kind !== 'new') return;
+      const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+      const p = canvasCoords(e);
+      if(dist < 10){
+        // Tap-to-place convenience for mobile & desktop
+        pushUndo();
+        const slotX = findOpenBeamSlot();
+        magnets.push({ x: slotX, type: drag.type, power: 100, active: true, polarity: 'N', pulseCd: 0 });
+        playTone(320, 0.08, 'triangle', 0.12);
+        setMsg(`Placed ${MAGNET_TYPES[drag.type].name} magnet on beam. Drag to move it, or double-click/tap to remove it.`);
+      } else if(p.y > craneY-20 && p.y < craneY+75 && Math.abs(p.x - craneX) < BEAM_HALF + 15){
+        pushUndo();
+        magnets.push({ x: Math.max(-BEAM_HALF, Math.min(BEAM_HALF, p.x - craneX)), type: drag.type, power: 100, active: true, polarity: 'N', pulseCd: 0 });
+        playTone(320, 0.08, 'triangle', 0.12);
+        setMsg(`Placed ${MAGNET_TYPES[drag.type].name} magnet.`);
+      }
+      drag = null;
+      refreshGameUI();
+    };
+    tray.appendChild(b);
+  });
+}
+
+function findOpenBeamSlot(){
+  const slots = [0, -42, 42, -82, 82];
+  for(const s of slots) if(!magnets.some(m=>Math.abs(m.x - s) < 18)) return s;
+  return 0;
+}
+
+function setMsg(s){ $('msgText').textContent = s; }
+function usedMagnetCount(){return Math.max(peakMagnetsUsed, magOn ? magnets.length : 0);}
+function extraMagnets(){return Math.max(0,usedMagnetCount()-recommendedMagnets(currentLevel));}
+function masteryObjective(){
+ const target=recommendedMagnets(currentLevel), used=usedMagnetCount();
+ return {label:`Use ${target} magnets or fewer`,pass:used<=target,value:`${used}/${target}`};
+}
+function hintPlan(){
+ const type=currentLevel.loan?.includes("reversible")?"reversible":currentLevel.loan?.includes("permanent")?"permanent":currentLevel.loan?.includes("eco")?"eco":currentLevel.allowed?.[0] || (currentLevel.mass>320?"heavy":"standard");
+ const n=Math.min(5,Math.ceil(currentLevel.mass*gravity/470/MAGNET_TYPES[type].cap));
+ const half=Math.max(...loadVertices().map(v=>Math.abs(v[0])));
+ const center=currentLevel.comOffsetX || ([5,6,17].includes(currentLevel.id)?-half*0.55:0);
+ const gap=Math.min(34, (half-8)*2/Math.max(1,n-1));
+ return {type,slots:Array.from({length:n},(_,i)=>Math.max(-half+5,Math.min(half-5,center+(i-(n-1)/2)*gap)))};
+}
+function missionReward(){ return Math.max(0, 100 - 20*hintCount - 25*autoUsed - 10*extraMagnets()); }
+
+function refreshGameUI(){
+  $('stMass').textContent = (currentLevel.assembly && !joined ? 120 : currentLevel.mass) + ' kg';
+  $('stEnergy').textContent = Math.round(energy) + '%';
+  $('stMagCount').textContent = `${magnets.length}/5 · Goal: ${recommendedMagnets(currentLevel)}`;
+  $('rewardPill').innerHTML = `Reward: <b>${missionReward()} coins</b> · Extra magnets: −${10*extraMagnets()} coins`;
+  $('powerLbl').textContent = masterPower + '%';
+
+  const eff = currentLevel.assembly
+    ? (heldBodies.length ? heldBodies.reduce((a,b)=>a+b.cap,0) : bodies.reduce((a,b)=>a+effectiveCapOf(bodyContacts(b)),0))
+    : (attached ? effectiveCapOf(engagedMags) : effectiveCapOf(contactInfo().engaged));
+  const req = (currentLevel.assembly && !joined ? 120 : currentLevel.mass)*gravity/470;
+  $('stCap').textContent = eff.toFixed(0) + ' kg';
+  $('capMeter').style.width = Math.min(100, eff / req * 100) + '%';
+  $('capMeter').style.background = eff >= req ? 'var(--acc)' : 'var(--amb)';
+
+  const avgX = magnets.length ? magnets.reduce((a,m)=>a+m.x,0)/magnets.length : 0;
+  $('stBal').textContent = attached ? liftSide : (magnets.length ? (Math.abs(avgX)<12 ? 'LEVEL' : avgX<0 ? 'LEFT' : 'RIGHT') : '—');
+
+  $('btnMag').textContent = magOn ? 'Magnet ON (Space)' : 'Magnet OFF (Space)';
+  $('btnMag').classList.toggle('active', magOn);
+  $('btnPulse').hidden = !magnets.some(m=>m.type==='pulse');
+  $('btnPol').hidden = !magnets.some(m=>m.type==='reversible');
+  $('shiftBox').hidden = !(magnets.length>0);
+  $('btnUndo').disabled = magOn || attached || !undoStack.length;
+  $('btnRedo').disabled = magOn || attached || !redoStack.length;
+
+  $("btnHint").disabled=hintCount>=4||won||failed;
+  $("btnHint").textContent=`Hint ${hintCount}/4 (−20 coins)`;
+  // Hazard indicator
+  const hz = [];
+  if(windForce) hz.push(`WIND ${windForce>0?'→':'←'} ${Math.abs(windForce)}`);
+  if(currentLevel.blackout) hz.push(blackoutOff ? '⚡ BLACKOUT!' : '⚡ POWER OK');
+  if(currentLevel.fragile) hz.push(`FRAGILE ${Math.round(fragileDamage)}/${currentLevel.fragile}`);
+  $('hazardBadge').textContent = hz.join(' · ');
+
+  // Assembly connectors
+  if(currentLevel.assembly){
+    $('asmStatus').textContent = joined ? `${joints.length}/2 (${joints.length*85} kg)` : 'Bring both pieces together';
+    for(let i=1;i<=2;i++) $('joint'+i).disabled = !joined || heldBodies.length>0 || joints.some(j=>j.id===i);
+  }
+
+  // Independent magnet controls
+  const indList = $('indList');
+  const sig = JSON.stringify(magnets.map(m=>[m.type,m.power,m.active,m.polarity]));
+  if(sig !== indSignature && !indList.contains(document.activeElement)){
+  indSignature = sig;
+  if(!magnets.length){
+    indList.textContent = 'Add magnets first. Then adjust their strength here.';
+  } else {
+    indList.innerHTML = '';
+    magnets.forEach((m, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'ind-mag-row';
+      row.innerHTML = `
+        <span style="color:${MAGNET_TYPES[m.type].color};font-weight:700">#${idx+1}</span>
+        <input type="range" min="0" max="100" step="10" value="${m.power}" ${m.type==='permanent'?'disabled':''}>
+        <button style="padding:2px 6px;font-size:10px" class="${m.active?'active':''}">${m.active?'ON':'OFF'}</button>
+        ${m.type==='reversible' ? `<button style="padding:2px 6px;font-size:10px">${m.polarity}</button>` : '<span></span>'}
+      `;
+      const sl = row.querySelector('input'); sl.title = `Magnet ${idx+1} strength`; sl.setAttribute("aria-label",sl.title);
+      sl.oninput = e=>{ m.power = +e.target.value; };
+      sl.onchange = ()=>{ indSignature = ""; };
+      { const pos=document.createElement("input"); pos.type="range"; pos.min=-BEAM_HALF; pos.max=BEAM_HALF; pos.value=m.x; pos.title="Slide this magnet left or right"; pos.style.gridColumn="1/-1"; pos.oninput=()=>{const x=+pos.value;if(!magnets.some(o=>o!==m&&Math.abs(o.x-x)<(MAGNET_TYPES[o.type].width+MAGNET_TYPES[m.type].width)/2))m.x=x;}; row.appendChild(pos); }
+      const btns = row.querySelectorAll('button');
+      btns[0].onclick = ()=>{ m.active = !m.active; btns[0].textContent=m.active?"ON":"OFF"; btns[0].classList.toggle("active",m.active); };
+      if(btns[1]) btns[1].onclick = ()=>{ m.polarity = m.polarity==='N'?'S':'N'; btns[1].textContent=m.polarity; };
+      indList.appendChild(row);
+    });
+  }
+
+  }
+  // Star objectives
+  const o1 = won;
+  const o2 = hintCount === 0 && autoUsed === 0;
+  const o3 = masteryObjective().pass;
+  $('hudObjectives').innerHTML = `
+    <li class="${o1?'pass':'fail'}"><span>★ Finish the mission</span><span>${o1?'✓':'—'}</span></li>
+    <li class="${o2?'pass':'fail'}"><span>★ Finish without help</span><span>${o2?'✓':'✗'}</span></li>
+    <li class="${o3?'pass':'fail'}"><span>★ ${masteryObjective().label}</span><span>${masteryObjective().value}</span></li>
+  `;
+}
+
+/* ============================================================================
+   9. INPUT HANDLERS (CANVAS DRAG, BUTTONS, KEYBOARD, SANDBOX)
+   ============================================================================ */
+function canvasCoords(e){
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left)*W/r.width, y: (e.clientY - r.top)*H/r.height };
+}
+let lastMagTap = null;
+function canEditMagnets(){return !paused && !won && !failed && !magOn && !attached && !heldBodies.length;}
+function removePlacedMagnet(m){
+  if(!canEditMagnets() || !magnets.includes(m)) return;
+  pushUndo(); magnets.splice(magnets.indexOf(m),1); lastMagTap=null; indSignature='';
+  setMsg('Magnet removed. Add or move magnets to adjust your setup.'); refreshGameUI();
+}
+canvas.addEventListener('pointerdown', e=>{
+  if(!canEditMagnets() || e.button!==0 || drag) return;
+  const p=canvasCoords(e);
+  const m=magnets.filter(m=>Math.abs(p.x-craneX-m.x)<=Math.max(12,MAGNET_TYPES[m.type].width/2+4) && Math.abs(p.y-craneY-22)<22).sort((a,b)=>Math.abs(p.x-craneX-a.x)-Math.abs(p.x-craneX-b.x))[0];
+  if(!m) return;
+  drag={kind:'move',mag:m,originalX:m.x,startX:e.clientX,startY:e.clientY,pointerId:e.pointerId,moved:false};
+  canvas.setPointerCapture(e.pointerId); e.preventDefault();
+});
+canvas.addEventListener('pointermove', e=>{
+  if(drag?.kind!=='move'||drag.pointerId!==e.pointerId) return;
+  if(!canEditMagnets()) return;
+  if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6 && !drag.moved){pushUndo();drag.moved=true;lastMagTap=null;}
+  if(!drag.moved) return;
+  const p=canvasCoords(e), m=drag.mag;
+  const x=Math.max(-BEAM_HALF,Math.min(BEAM_HALF,p.x-craneX));
+  if(!magnets.some(o=>o!==m&&Math.abs(o.x-x)<(MAGNET_TYPES[o.type].width+MAGNET_TYPES[m.type].width)/2)) m.x=x;
+  const r=$('magTray').getBoundingClientRect();
+  $('magTray').style.outline=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?'2px solid #5eead0':'';
+});
+canvas.addEventListener('pointerup', e=>{
+  if(drag?.kind!=='move'||drag.pointerId!==e.pointerId)return;
+  const d=drag;drag=null;$('magTray').style.outline='';
+  if(!canEditMagnets())return;
+  const r=$('magTray').getBoundingClientRect();
+  if(d.moved && e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){removePlacedMagnet(d.mag);}
+  else if(!d.moved){const now=performance.now();if(lastMagTap?.mag===d.mag&&now-lastMagTap.time<450)removePlacedMagnet(d.mag);else lastMagTap={mag:d.mag,time:now};}
+  indSignature='';refreshGameUI();
+});
+function cancelMagDrag(e){if(drag?.kind==='move'&&drag.pointerId===e.pointerId){if(canEditMagnets())drag.mag.x=drag.originalX;drag=null;lastMagTap=null;$('magTray').style.outline='';indSignature='';}}
+canvas.addEventListener('pointercancel',cancelMagDrag);
+canvas.addEventListener('lostpointercapture',cancelMagDrag);
+window.addEventListener('pointermove', e=>{ if(drag?.kind==='new'){ drag.clientX=e.clientX; drag.clientY=e.clientY; } });
+
+// Assembly connectors drag
+for(let i=1;i<=2;i++){
+  const b = $('joint'+i);
+  b.onpointerdown = e=>{
+    if(b.disabled) return;
+    drag = { kind:'joint', id:i, p:canvasCoords(e) };
+    b.setPointerCapture(e.pointerId);
+  };
+  b.onpointermove = e=>{ if(drag?.kind==='joint') drag.p = canvasCoords(e); };
+  b.onpointerup = e=>{
+    if(!drag || drag.kind!=='joint') return;
+    const p = canvasCoords(e), id = drag.id; drag = null;
+    const mx = (bodies[0].x+bodies[1].x)/2, my = (bodies[0].y+bodies[1].y)/2;
+    if(joined && Math.abs(p.x - mx) < 32 && Math.abs(p.y - my) < 36){
+      const slot = p.y < my ? -12 : 12;
+      if(!joints.some(j=>j.y===slot)){ joints.push({id, y:slot}); playTone(420,0.1,'triangle',0.14); setMsg('Connector attached to seam!'); }
+    } else if(joined){
+      // Tap fallback for mobile
+      const slot = joints.some(j=>j.y===-12) ? 12 : -12;
+      if(!joints.some(j=>j.y===slot)){ joints.push({id, y:slot}); playTone(420,0.1,'triangle',0.14); setMsg('Connector snapped to seam!'); }
+    }
+    refreshGameUI();
+  };
+}
+
+// Controls
+$('masterPower').oninput = e=>{ masterPower = +e.target.value; refreshGameUI(); };
+$('toggleIndBtn').onclick = ()=>{
+  const b = $('indBody'); b.hidden = !b.hidden;
+  $('toggleIndBtn').textContent = b.hidden ? 'Show' : 'Hide';
+};
+$('btnMag').onclick = ()=>{
+  if(paused || won || failed) return;
+  if(!magOn && !magnets.length){ setMsg('Place at least one magnet on the lifting beam first.'); return; }
+  magOn = !magOn;
+  if(magOn) peakMagnetsUsed=Math.max(peakMagnetsUsed,magnets.length);
+  playTone(magOn ? 240 : 140, 0.1, 'triangle', 0.14);
+  if(!magOn && attached){
+    attached = false;
+    if(currentLevel.movable && !isSandbox && !ballLost){ triggerFail('You dropped the ball tray! Keep the magnets on and tilt the tray to release only the ball.'); return; }
+    setMsg('Object dropped!');
+  }
+  else if(magOn) setMsg('Magnets are on! Lower them onto the steel.');
+  refreshGameUI();
+};
+$('btnPol').onclick = ()=>{
+  magnets.forEach(m=>{ if(m.type==='reversible') m.polarity = m.polarity==='N'?'S':'N'; });
+  playTone(520, 0.08, 'sine', 0.12);
+  setMsg('Switched Push & Pull magnet direction.');
+  refreshGameUI();
+};
+$('btnPulse').onclick = ()=> triggerPulse();
+
+function triggerPulse(){
+  if(paused || won || failed) return;
+  const pulser = magnets.find(m=>m.type==='pulse' && m.pulseCd <= 0);
+  if(!pulser){ setMsg('Pulse magnet recharging...'); return; }
+  pulser.pulseCd = 2.0;
+  playTone(180, 0.22, 'sawtooth', 0.18, 280);
+  burst(craneX + pulser.x, craneY + 30, 18, 'spark');
+  if(attached){
+    attached = false; magOn = false;
+    vx += 240; vy -= 130; angVel += 1.4;
+    setMsg('⚡ Magnetic Push fired! Object launched!');
+  } else {
+    const dx = loadX - (craneX + pulser.x), dy = loadY - (craneY + 30);
+    const dist = Math.hypot(dx, dy);
+    if(dist < 180 && dist > 0.1){
+      const f = (1 - dist/180) * 280;
+      vx += (dx/dist)*f; vy += (dy/dist)*f - 60;
+      setMsg('⚡ Magnetic Push nudged object!');
+    }
+  }
+  refreshGameUI();
+}
+
+// D-pad buttons
+[['btnLeft','left'],['btnRight','right'],['btnUp','up'],['btnDown','down']].forEach(([id,k])=>{
+  const b = $(id);
+  b.onpointerdown = e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); keys[k] = true; };
+  b.onpointerup = b.onpointercancel = b.onlostpointercapture = ()=>{ keys[k] = false; };
+});
+$('btnShiftCenter').onclick = ()=>{ shiftRequest=0; $('shiftSlider').value = 0; };
+$('shiftSlider').oninput=()=>{shiftRequest=Number($('shiftSlider').value);};
+
+// Topbar actions
+$('btnRestartTop').onclick = ()=>{closeModal();resetLevel(false);};
+$('btnHint').onclick = ()=>{
+  if(won || failed || hintCount >= 4) return;
+  hintCount++;
+  const plan=hintPlan();
+  const text=hintCount===1?currentLevel.hint:`Use ${MAGNET_TYPES[plan.type].name} magnets. Put one magnet in each green outline on the beam. Tap Hint again to see more positions.`;
+  toast("Hint "+hintCount+" / 4");
+  setMsg(text);
+  refreshGameUI();
+};
+$('btnAutoBal').onclick = ()=>{
+  if(magOn || attached || won || failed || currentLevel.assembly) return;
+  if(autoUsed){ toast('Help Me Balance already used this attempt.'); return; }
+  pushUndo();
+  const type = availableMagnets()[0].id;
+  const cap = MAGNET_TYPES[type].cap;
+  const need = Math.min(5, Math.max(1, Math.ceil(currentLevel.mass*gravity/470 / cap)));
+  const gap = currentLevel.movable ? 48 : 34;
+  const offset = currentLevel.comOffsetX || 0;
+  magnets = Array.from({length:need}, (_,i)=>({ x: Math.max(-BEAM_HALF, Math.min(BEAM_HALF, offset + (i-(need-1)/2)*gap)), type, power:100, active:true, polarity:'N', pulseCd:0 }));
+  autoUsed = 1; energy = Math.max(0, energy - 20);
+  setMsg(`Help Me Balance placed ${need} ${MAGNET_TYPES[type].name} magnets (−25 coins, −20% battery).`);
+  refreshGameUI();
+};
+$('btnPause').onclick = ()=> togglePause();
+
+function togglePause(){
+  if(activeScreen !== 'gameScreen' || won || failed) return;
+  paused = !paused;
+  if(paused){
+    showModal(`
+      <h2>MISSION PAUSED</h2>
+      <p style="color:var(--muted)">${currentLevel.name}</p>
+      <div class="modal-actions">
+        <button class="primary" id="pmResume">Resume</button>
+        <button id="pmRetry">Restart Level</button>
+        <button id="pmCamp">Level Select</button>
+        <button id="pmMenu">Main Menu</button>
+      </div>
+    `);
+    $('pmResume').onclick = ()=>{ paused=false; closeModal(); };
+    $('pmRetry').onclick = ()=>{ closeModal(); resetLevel(false); };
+    $('pmCamp').onclick = ()=>{ paused=false; closeModal(); navigate('campaignScreen'); };
+    $('pmMenu').onclick = ()=>{ paused=false; closeModal(); navigate('menuScreen'); };
+  } else closeModal();
+}
+
+// Keyboard shortcuts
+window.addEventListener('keydown', e=>{
+  if(activeScreen !== 'gameScreen') return;
+  if(e.key === 'Escape'){ togglePause(); return; }
+  if(paused) return;
+  const km = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down' };
+  if(km[e.key]){ keys[km[e.key]] = true; e.preventDefault(); }
+  if(e.code === 'Space' && !e.repeat && e.target.tagName !== 'BUTTON'){ e.preventDefault(); $('btnMag').click(); }
+  const k = e.key.toLowerCase();
+  if(k === 'a') keys.sl = true;
+  if(k === 'd') keys.sr = true;
+  if(k === 'r' && !e.repeat){closeModal();resetLevel(true);}
+  if(k === 'p' && !e.repeat){
+    if(magnets.some(m=>m.type==='pulse')) triggerPulse();
+    else if(magnets.some(m=>m.type==='reversible')) $('btnPol').click();
+  }
+});
+window.addEventListener('keyup', e=>{
+  const km = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down' };
+  if(km[e.key]) keys[km[e.key]] = false;
+  const k = e.key.toLowerCase();
+  if(k === 'a') keys.sl = false;
+  if(k === 'd') keys.sr = false;
+});
+window.addEventListener('blur', ()=>{ keys = {}; });
+
+// Sandbox controls
+$('sbGrav').oninput = e=>{ gravity = +e.target.value; };
+$('sbWind').oninput = e=>{ windForce = +e.target.value; };
+$('sbSlow').onclick = ()=>{ slowMo = !slowMo; $('sbSlow').textContent = 'Slow-Mo: ' + (slowMo?'ON':'OFF'); };
+document.querySelectorAll('[data-spawn]').forEach(b=>{
+  b.onclick = ()=>{
+    const t = b.dataset.spawn;
+    if(t==='wood'){ debrisBodies.push({x:240+Math.random()*120, y:360, w:70, h:28, mat:'wood', label:'WOOD', vx:0, vy:0}); toast('Spawned Wood Crate'); return; }
+    if(t==='ball'){ currentLevel.movable = true; resetLevel(true); toast('Switched to Rolling Ball Tray'); return; }
+    currentLevel.movable = false;
+    currentLevel.cargoPolarity = t==='polarity' ? 'N' : null;
+    currentLevel.load = t==='beam' ? 'beam' : 'block';
+    resetLevel(true);
+    toast('Spawned ' + t);
+  };
+});
+$('sbExport').onclick = ()=>{
+  const code = JSON.stringify({ name:currentLevel.name, load:currentLevel.load, mass:currentLevel.mass, gravity, wind:windForce, movable:!!currentLevel.movable, cargoPolarity:currentLevel.cargoPolarity||null });
+  showModal(`
+    <h2>Export Sandbox Level</h2>
+    <textarea id="sbCodeBox" rows="4" style="width:100%;background:#0c151e;border:1px solid var(--line);border-radius:6px;padding:8px">${code}</textarea>
+    <div class="modal-actions"><button class="primary" id="sbCopy">Copy Code</button><button onclick="document.getElementById('modalBackdrop').hidden=true">Close</button></div>
+  `);
+  $('sbCopy').onclick = ()=>{ $('sbCodeBox').select(); document.execCommand('copy'); toast('Level code copied!'); };
+};
+$('sbImport').onclick = ()=>{
+  showModal(`
+    <h2>Import Custom Level JSON</h2>
+    <textarea id="sbInBox" rows="4" placeholder="Paste level JSON..." style="width:100%;background:#0c151e;border:1px solid var(--line);border-radius:6px;padding:8px"></textarea>
+    <div class="modal-actions"><button class="primary" id="sbLoadBtn">Load & Playtest</button><button onclick="document.getElementById('modalBackdrop').hidden=true">Cancel</button></div>
+  `);
+  $('sbLoadBtn').onclick = ()=>{
+    try{
+      const obj = JSON.parse($('sbInBox').value.trim());
+      currentLevel = { ...currentLevel, ...obj };
+      closeModal(); resetLevel(false); toast('Custom level loaded!');
+    }catch(e){ toast('Invalid JSON code.'); }
+  };
+};
+
+/* ============================================================================
+   10. WIN / FAIL HANDLERS & PARTICLES
+   ============================================================================ */
+function burst(x, y, n, kind){
+  for(let i=0;i<n;i++){
+    const a = kind==='dust' ? -Math.PI*(0.1+0.8*Math.random()) : Math.random()*6.283;
+    const sp = kind==='conf' ? 80+Math.random()*240 : kind==='dust' ? 30+Math.random()*60 : 60+Math.random()*200;
+    fx.push({
+      x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - (kind==='conf'?220:0),
+      t:0, life:kind==='dust'?0.65:kind==='conf'?2.5:0.42, k:kind,
+      c: kind==='conf' ? ['#ffd16b','#5eead0','#ff827b','#7fb8ff','#fff'][i%5] : kind==='dust' ? '#9aa5ab' : '#ffc46b',
+      s: 2 + Math.random()*3, a: Math.random()*6
+    });
+  }
+}
+
+function triggerFail(reason){
+  if(failed || won) return;
+  failed = true; failReason = reason; magOn = false; keys = {};
+  if(SAVE.settings.shake) shake = 8;
+  playTone(170, 0.45, 'sawtooth', 0.16, -110);
+  setMsg('MISSION FAILED: ' + reason);
+  showModal(`
+    <h2 style="color:var(--red)">MISSION FAILED</h2>
+    <p style="font-size:15px">${reason}</p>
+    <div class="modal-actions">
+      <button class="primary" id="failRetryKeep">↻ Retry (Keep Magnets)</button>
+      <button id="failBlueprint">Start over with no magnets</button>
+      <button id="failHint">Try a hint</button>
+    </div>
+  `);
+  $('failRetryKeep').onclick = ()=>{ closeModal(); resetLevel(true); };
+  $('failBlueprint').onclick = ()=>{ closeModal(); resetLevel(false); };
+  $('failHint').onclick = ()=>{ closeModal(); resetLevel(true); $('btnHint').click(); };
+}
+
+function triggerWin(){
+  if(won || failed) return;
+  peakMagnetsUsed=usedMagnetCount();
+  won = true; magOn = false; keys = {};
+  const stars = 1 + (hintCount===0 && autoUsed===0 ? 1 : 0) + (masteryObjective().pass ? 1 : 0);
+  const earnedPotential = missionReward();
+  let newlyAwarded = 0;
+
+  if(!isSandbox && !developerMode){
+    const rewardKey = isDaily ? "daily_"+currentLevel.name : currentLevel.id;
+    const prevBest = SAVE.bestCredits[rewardKey] || 0;
+    newlyAwarded = Math.max(0, earnedPotential - prevBest);
+    if(newlyAwarded > 0){
+      SAVE.credits += newlyAwarded;
+      SAVE.bestCredits[rewardKey] = earnedPotential;
+    }
+    if(!isDaily && stars > (SAVE.stars[currentLevel.id] || 0)){
+      SAVE.stars[currentLevel.id] = stars;
+    }
+    // Achievements
+    unlockAchievement('first_lift');
+    if(energy >= 85) unlockAchievement('energy_saver');
+    if(usedMagnetCount() <= 2) unlockAchievement('minimalist');
+    if(currentLevel.assembly) unlockAchievement('master_asm');
+    if(currentLevel.movable) unlockAchievement('perfect_bal');
+    
+    
+    if(currentLevel.blackout) unlockAchievement('blackout_hero');
+    if(currentLevel.world === 5) unlockAchievement('lunar_eng');
+    if(LEVELS.filter(l=>l.world===0).every(l=>(SAVE.stars[l.id]||0)>0)) unlockAchievement('foundry_clear');
+    if(totalStars() >= 50) unlockAchievement('grandmaster');
+    persistSave();
+  }
+
+  burst(260, 120, 55, 'conf'); burst(640, 120, 55, 'conf');
+  [523, 659, 784, 1047].forEach((f,i)=> setTimeout(()=>playTone(f, 0.32, 'triangle', 0.14), i*110));
+
+  const hasNext = !isDaily && !isSandbox && nextId(currentLevel.id)!==undefined;
+  showModal(`
+    <h2 style="color:var(--acc)">MISSION COMPLETE!${developerMode?" · TEST ONLY":""}</h2>
+    <div class="stars" style="font-size:34px;margin:6px 0">${'★'.repeat(stars)+'☆'.repeat(3-stars)}</div>
+    <p style="color:var(--muted)">Magnets used: <b>${usedMagnetCount()} / ${recommendedMagnets(currentLevel)} recommended</b> · Battery left: <b>${Math.round(energy)}%</b> · Coins earned: <b style="color:var(--amb)">+${newlyAwarded} coins</b></p>
+    <p>Mission score: ${earnedPotential} coins · Extra magnets: −${10*extraMagnets()} · Hints: −${20*hintCount} · Auto-balance: −${25*autoUsed}</p><p>Stars: delivery ✓ · No help ${hintCount===0&&autoUsed===0?"✓":"✗"} · Magnet goal ${masteryObjective().pass?"✓":"✗"}</p><div class="modal-actions">
+      ${hasNext ? `<button class="primary" id="winNext">Next Mission →</button>` : ''}
+      <button id="winReplay">Replay</button>
+      <button id="winCamp">Level Select</button>
+    </div>
+  `);
+  if($('winNext')) $('winNext').onclick = ()=>{ closeModal(); startCampaignLevel(nextId(currentLevel.id)); };
+  $('winReplay').onclick = ()=>{ closeModal(); resetLevel(false); };
+  $('winCamp').onclick = ()=>{ closeModal(); navigate('campaignScreen'); };
+}
+
+/* ============================================================================
+   11. ASSEMBLY STEP LOGIC (Preserved from v4.0)
+   ============================================================================ */
+function bodyContacts(b){
+  return magnets.filter(m=>m.active && Math.abs(craneX+m.x-b.x)<34 && Math.abs(craneY+33-(b.y-23))<19);
+}
+function detachJoints(reason){
+  const x=(bodies[0].x+bodies[1].x)/2, y=(bodies[0].y+bodies[1].y)/2;
+  for(const j of joints) detachedJoints.push({x, y:y+j.y, vy:-35, t:0});
+  joints = []; setMsg(reason);
+}
+function assemblyStep(dt, oldPose){
+  if(!magOn){
+    if(heldBodies.length===2 && joined && joints.length) deliveryAttempt = true;
+    heldBodies = []; overloadStart = null;
+  } else if(heldBodies.length){
+    const supported = heldBodies.filter(b=>b.cap >= 120);
+    const deficit = heldBodies.reduce((n,b)=>n+Math.max(0,120-b.cap),0);
+    const total = heldBodies.reduce((n,b)=>n+b.cap,0);
+    if(overloadStart===null && (total < 120*heldBodies.length || deficit > joints.length*85)){
+      if(joints.length && deficit > joints.length*85) detachJoints('Connector overloaded (85 kg limit per connector).');
+      heldBodies = supported;
+    }
+  }
+  if(magOn && !heldBodies.length){
+    const caps = bodies.map(b=>effectiveCapOf(bodyContacts(b)));
+    const direct = bodies.filter((b,i)=>caps[i] >= 120);
+    if(joined && joints.length && direct.length===1){
+      const other = bodies.find(b=>b!==direct[0]);
+      const need = Math.max(0, 120 - caps[bodies.indexOf(other)]);
+      if(joints.length*85 < need && (caps[0]+caps[1])>=240){ overloadStart = other.y; direct.push(other); }
+      else if(joints.length*85 < need) detachJoints('Connector overloaded: insufficient lifting capacity.');
+      else if(caps[0]+caps[1] >= 240) direct.push(other);
+    }
+    if(direct.length){
+      heldBodies = direct;
+      for(const b of direct){ b.dx=b.x-craneX; b.dy=b.y-craneY; b.cap=caps[bodies.indexOf(b)]; b.vy=0; }
+      if(direct.length===1 && joints.length) detachJoints('Connection released; one component secured.');
+    }
+  }
+  const poly=(x,y)=>[{x:x-34,y:y-23},{x:x+34,y:y-23},{x:x+34,y:y+23},{x:x-34,y:y+23}];
+  const overlap=(x,y,b)=>Math.abs(x-b.x)<67.9 && Math.abs(y-b.y)<45.9;
+  const blockedAt=(x,y)=>x<34||x>866||y+23>420.1||getVesselWalls().some(w=>wallOverlap(poly(x,y),w));
+  if(heldBodies.length){
+    const poses = heldBodies.map(b=>({b, x:craneX+b.dx, y:craneY+b.dy}));
+    if(poses.some(p=>blockedAt(p.x,p.y) || bodies.some(b=>!heldBodies.includes(b)&&overlap(p.x,p.y,b)))){
+      craneX = oldPose.cx; craneY = oldPose.cy;
+    } else for(const p of poses){ p.b.x=p.x; p.b.y=p.y; }
+  }
+  if(overloadStart!==null && heldBodies.length===2){
+    const unsup = heldBodies.find(b=>b.cap < 120);
+    if(!unsup) overloadStart = null;
+    else if(overloadStart - unsup.y >= 18){
+      detachJoints('JOINT DETACHED: unsupported component falling.');
+      heldBodies = heldBodies.filter(b=>b.cap >= 120); unsup.vy = 0; overloadStart = null;
+    }
+  }
+  for(const b of bodies.filter(b=>!heldBodies.includes(b))){
+    b.vy += gravity*dt;
+    const floor = (b.x-34>=644 && b.x+34<=846 && b.y<=374) ? 373.4 : 397;
+    const ny = Math.min(floor, b.y + b.vy*dt);
+    if(blockedAt(b.x,ny) || bodies.some(o=>o!==b && overlap(b.x,ny,o))) b.vy = 0;
+    else { b.y = ny; if(ny===floor) b.vy = 0; }
+  }
+  const [a,b] = bodies;
+  joined = Math.abs(Math.abs(a.x-b.x)-68) < 4 && Math.abs(a.y-b.y) < 4;
+  if(!joined && joints.length) detachJoints('The pieces came apart.');
+  for(const j of detachedJoints){ j.t+=dt; j.vy+=gravity*dt; j.y=Math.min(414,j.y+j.vy*dt); if(j.y===414) j.vy=0; }
+  detachedJoints = detachedJoints.filter(j=>j.t<4);
+
+  const inVessel = x=>x.x-34>=644 && x.x+34<=846 && Math.abs(x.y-373.4)<0.3;
+  const still = bodies.every(x=>Math.abs(x.vy)<1);
+  goalHold=(joined && !heldBodies.length && !magOn && joints.length>=1 && bodies.every(inVessel) && still)?goalHold+dt:0; if(goalHold>0.65){triggerWin();return;}
+  if(heldBodies.length){ restTime=0; dropTime=0; }
+  else if(deliveryAttempt || bodies.every(inVessel)){
+    dropTime += dt; restTime = still ? restTime+dt : 0;
+    if(goalHold===0 && (restTime>3 || dropTime>15)) triggerFail(bodies.every(inVessel)?'Object is not connected with connectors.':'Complete assembly did not reach the vessel.');
+  }
+  if(energy <= 0) triggerFail('Battery ran out. Try fewer magnets or turn them off when not lifting.');
+}
+
+/* ============================================================================
+   12. MAIN PHYSICS UPDATE LOOP
+   ============================================================================ */
+function stepPhysics(dt){
+  if(paused || won || failed) return;
+  if(magOn) peakMagnetsUsed=Math.max(peakMagnetsUsed,magnets.length);
+  if(slowMo) dt *= 0.5;
+  simTime += dt;
+
+  // Environmental updates
+  if(currentLevel.movingVessel){
+    const m=currentLevel.movingVessel, t=simTime*m.speed, px=vesselOffsetX,py=vesselOffsetY; vesselOffsetX=(m.amp||0)*(m.irregular? .7*Math.sin(t)+.3*Math.sin(t*1.71):Math.sin(t)); vesselOffsetY=-(m.vertical||0)*(1-Math.cos(t*.83))/2; vesselDX=(vesselOffsetX-px)/dt;vesselDY=(vesselOffsetY-py)/dt;
+  }
+  if(currentLevel.blackout){
+    blackoutOff = (simTime % 6) > 4.0;
+  }
+  magnets.forEach(m=>{ if(m.pulseCd > 0) m.pulseCd = Math.max(0, m.pulseCd - dt); });
+
+  const oldPose = { cx:craneX, cy:craneY, x:loadX, y:loadY, a:loadAngle };
+  craneX = Math.max(110, Math.min(790, craneX + ((keys.right?1:0)-(keys.left?1:0))*(attached?115:175)*dt));
+  craneY = Math.max(80, Math.min(370, craneY + ((keys.down?1:0)-(keys.up?1:0))*125*dt));
+
+  if(currentLevel.relay){const [lo,hi]=relayRanges[relayStage];craneX=Math.max(lo,Math.min(hi,craneX));}
+  // Shift gauge / A-D keys for movable or sliding magnets
+  if((magnets.length>0) && attached && !ballLost && (keys.sl || keys.sr)){
+    const sl = $('shiftSlider');
+    shiftRequest = Math.max(-40, Math.min(40, shiftRequest + ((keys.sr?1:0)-(keys.sl?1:0))*48*dt)); sl.value=shiftRequest;
+  }
+
+  // Battery consumption
+  if(magOn){
+    const drainRate = magnets.reduce((sum,m)=>{
+      if(!m.active) return sum;
+      if((blackoutOff || energy<=0) && m.type !== 'permanent') return sum;
+    if(currentLevel.cargoPolarity && m.type==='reversible' && m.polarity===currentLevel.cargoPolarity) return sum;
+      const spec = MAGNET_TYPES[m.type];
+      return sum + spec.drain * (m.power/100) * (masterPower/100);
+    }, 0);
+    energy = Math.max(0, energy - dt * drainRate * 0.38);
+    if(energy <= 0 && !magnets.some(m=>m.type==='permanent' && m.active)){
+      magOn = false;
+      triggerFail('Battery ran out. Try fewer magnets or turn them off when not lifting.');
+      return;
+    }
+  }
+
+  if(currentLevel.assembly){ assemblyStep(dt, oldPose); return; }
+
+  // Polarity repulsion when not attached
+  if(magOn && !attached && currentLevel.cargoPolarity){
+    magnets.forEach(m=>{
+      if(m.active && m.type==='reversible' && m.polarity === currentLevel.cargoPolarity){
+        const dx = loadX - (craneX + m.x), dy = loadY - (craneY + 30);
+        const dist = Math.hypot(dx, dy);
+        if(dist < 110 && dist > 5){
+          vx += (dx/dist) * 220 * dt;
+          vy += (dy/dist) * 220 * dt;
+        }
+      }
+    });
+  }
+
+  // Magnetic pickup check
+  if(magOn && !attached){
+    const { surfaceAt, engaged } = contactInfo();
+    const engCap = effectiveCapOf(engaged);
+    if(engCap >= currentLevel.mass*gravity/470){
+      const engCenter = craneX + supportCenter(engaged);
+      attached = true; hasLifted = true; restTime = 0; dropTime = 0;
+      engagedMags = engaged; vy = 0; angVel = 0;
+      attachmentOffset = engCenter - (loadX + (currentLevel.comOffsetX || 0));
+      gripY = Math.max(1, loadY + 5 - surfaceAt(engCenter));
+      beamAttachOffset = engCenter - craneX;
+      craneY = surfaceAt(engCenter) - 33;
+      oldPose.cy = craneY; oldPose.cx = craneX;
+      loadAngle = 0;
+      liftSide = Math.abs(attachmentOffset) < 12 ? 'BALANCED' : attachmentOffset < 0 ? 'TILTING LEFT' : 'TILTING RIGHT';
+      magnets.forEach(m=>burst(craneX+m.x, craneY+33, 5, 'spark'));
+      playTone(115, 0.16, 'triangle', 0.18, -45);
+      if(SAVE.settings.shake) shake = Math.max(shake, 2);
+      setMsg(currentLevel.movable ? 'Tray picked up! Keep magnets on. Tilt the tray to roll only the ball into the basket.' : 'Object picked up! Move over the green basket and turn magnets off.');
+    }
+  }
+
+  // Attached pendulum physics
+  if(attached){
+    if(!magOn || effectiveCapOf(engagedMags) < currentLevel.mass*gravity/470){
+      attached = false;
+      setMsg(blackoutOff ? '⚡ BLACKOUT! Non-permanent magnets lost grip!' : 'The magnets lost their grip.');
+    } else {
+      const targetX = craneX, targetY = craneY;
+      craneX = oldPose.cx; craneY = oldPose.cy; loadX = oldPose.x; loadY = oldPose.y; loadAngle = oldPose.a;
+      const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+
+      // Dynamic magnet shifting
+      if((magnets.length>0) && !ballLost){
+        const req = shiftRequest;
+        const delta = Math.max(-24*dt, Math.min(24*dt, req - shiftApplied));
+        const lo = Math.max(-BEAM_HALF - Math.min(...magnets.map(m=>m.x)), -65 - attachmentOffset);
+        const hi = Math.min(BEAM_HALF - Math.max(...magnets.map(m=>m.x)), 65 - attachmentOffset);
+        const d = Math.max(lo, Math.min(hi, delta));
+        magnets.forEach(m=>m.x += d);
+        beamAttachOffset += d; attachmentOffset += d; shiftApplied += d;
+        $('shiftVal').textContent = shiftApplied.toFixed(0);
+      }
+
+      // Approximate force-weighted support pivot; preserve the existing pendulum model.
+      const supportDelta=Math.max(-30*dt,Math.min(30*dt,supportCenter(engagedMags)-beamAttachOffset));
+      beamAttachOffset+=supportDelta; attachmentOffset+=supportDelta;
+      liftSide=Math.abs(attachmentOffset)<12?"BALANCED":attachmentOffset<0?"TILTING LEFT":"TILTING RIGHT";
+      const r2 = attachmentOffset**2 + gripY**2;
+      const inertia = 1800 + r2;
+      const comOff = currentLevel.comOffsetX || 0;
+      function setPose(x, y, a){
+        craneX = x; craneY = y; loadAngle = a;
+        const cxPivot = x + beamAttachOffset - attachmentOffset*Math.cos(a) - gripY*Math.sin(a);
+        const cyPivot = y + 33 - attachmentOffset*Math.sin(a) + gripY*Math.cos(a) - 5;
+        loadX = cxPivot - comOff*Math.cos(a);
+        loadY = cyPivot - comOff*Math.sin(a);
+      }
+      function clear(){ return !blocked() && worldVertices().every(v=>v.y <= 420.2); }
+
+      for(let i=0;i<n;i++){
+        const prev = { x:craneX, y:craneY, a:loadAngle, lx:loadX, ly:loadY };
+        const dx = (targetX - oldPose.cx)/n, dy = (targetY - oldPose.cy)/n;
+        const rx = (-attachmentOffset + (currentLevel.movable && !ballLost ? ballU*(currentLevel.ballWeight||.25) : 0))*Math.cos(loadAngle) - (gripY+(currentLevel.movable?2.5:0))*Math.sin(loadAngle);
+        const windTorque = windForce * 0.14 * Math.cos(loadAngle);
+        angVel += ((gravity*rx + windTorque)/inertia - (currentLevel.movable?3.5:1.8)*angVel)*h;
+        const desired = prev.a + angVel*h;
+        let accepted = false;
+        for(const [mx,my] of [[dx,dy],[dx,0],[0,dy],[0,0]]){
+          if(accepted) break;
+          for(let j=0;j<=24 && !accepted;j++){
+            for(const sign of (j?[1,-1]:[0])){
+              const angle = desired + sign*j*0.003;
+              setPose(prev.x+mx*0.5, prev.y+my*0.5, (prev.a+angle)*0.5);
+              if(!clear()) continue;
+              setPose(prev.x+mx, prev.y+my, angle);
+              if(!clear()) continue;
+              angVel = Math.max(-5, Math.min(5, (angle-prev.a)/Math.max(h,0.001)));
+              accepted = true; break;
+            }
+          }
+        }
+        if(!accepted){ craneX=prev.x; craneY=prev.y; loadAngle=prev.a; loadX=prev.lx; loadY=prev.ly; angVel=0; }
+        vx = (loadX - prev.lx)/Math.max(h,0.001);
+        vy = (loadY - prev.ly)/Math.max(h,0.001);
+      }
+    }
+  }
+
+  // Laser ceiling check (Floating Corridor)
+  if(currentLevel.ceilingY && worldVertices().some(v=>v.y < currentLevel.ceilingY)){
+    triggerFail('Object touched the high-voltage laser ceiling!');
+    return;
+  }
+
+  // A Moving Body mission fails if the tray loses its grip before the ball is released.
+  if(currentLevel.movable && !isSandbox && hasLifted && !attached && !ballLost){
+    triggerFail('The ball tray fell! Keep enough lifting power and release only the ball.');
+    return;
+  }
+
+  // Free rigid-body flight
+  if(!attached){
+    vy += gravity * dt;
+    if(windForce) vx += windForce * 0.45 * dt;
+    loadX += vx * dt;
+    loadY += vy * dt;
+    loadAngle += angVel * dt;
+
+    const halfW = Math.max(...loadVertices().map(v=>Math.abs(v[0])));
+    const support = Math.max(...worldVertices().map(v=>v.y - loadY - 5));
+    const bottom = loadY + 5 + support;
+    if(bottom >= 420){
+      loadY = 420 - support - 5;
+      if(vy > 35){
+        if(currentLevel.fragile && vy > currentLevel.fragile){ triggerFail(`The object broke on floor impact (${Math.round(vy)} speed units)!`); return; }
+        if(currentLevel.fragile) fragileDamage = Math.max(fragileDamage, vy);
+        burst(loadX, 420, Math.min(12, (vy/25)|0), 'dust');
+        playTone(75, 0.18, 'sine', Math.min(0.25, vy/700), -30);
+        vy = -vy * 0.12;
+        angVel += (vx*0.0012)*Math.sign(Math.sin(loadAngle)||1);
+      } else vy = 0;
+
+      // Conveyor belt push
+      if(currentLevel.conveyor && loadX >= currentLevel.conveyor.x1 && loadX <= currentLevel.conveyor.x2){
+        vx += (currentLevel.conveyor.speed - vx) * Math.min(1, 5*dt);
+      } else {
+        vx *= Math.max(0, 1 - friction * dt);
+        if(Math.abs(vx) < 1.2) vx = 0;
+      }
+
+      const contactTorque = -18*Math.sin(2*loadAngle) - 6.2*angVel;
+      angVel += contactTorque * dt;
+      loadAngle += angVel * dt;
+      const newSupport = Math.max(...worldVertices().map(v=>v.y - loadY - 5));
+      loadY = Math.min(loadY, 420 - newSupport - 5);
+      if(Math.abs(loadAngle)<0.012 && Math.abs(angVel)<0.09){ loadAngle=0; angVel=0; }
+    }
+
+    if(loadX - halfW < 0){ loadX = halfW; vx = Math.abs(vx)*0.25; }
+    if(loadX + halfW > W){ loadX = W - halfW; vx = -Math.abs(vx)*0.25; }
+
+    const allWalls = [...getVesselWalls(), ...(currentLevel.ramps || []), ...relayShelves];
+    const vw=getVesselWalls();const floor=Math.max(...vw.flatMap(w=>[w[1],w[3]]));const bounds=vesselBoundsX();if(currentLevel.movingVessel && loadX>bounds[0]&&loadX<bounds[1]&&Math.abs(Math.max(...worldVertices().map(v=>v.y))-(floor-8.5))<5){loadX+=vesselDX*dt;loadY+=vesselDY*dt;}
+    const impactSpd = Math.hypot(vx, vy);
+    const vesselHit = collideWithWalls(allWalls);
+    if(currentLevel.relay && relayStage<relayShelves.length && hasLifted && !magOn){const [a,y,b]=relayShelves[relayStage];const vs=worldVertices();if(vs.every(v=>v.x>=a&&v.x<=b)&&Math.abs(Math.max(...vs.map(v=>v.y))-(y-8.5))<3&&Math.hypot(vx,vy)<22&&Math.abs(angVel)<.3){goalHold+=dt;if(goalHold>.55){relayAdvance();return;}}else goalHold=0;return;}
+    if(vesselHit && impactSpd > 55){
+      if(currentLevel.fragile && impactSpd > currentLevel.fragile){ triggerFail(`The object broke on vessel wall (${Math.round(impactSpd)} speed units)!`); return; }
+      if(currentLevel.fragile) fragileDamage = Math.max(fragileDamage, impactSpd);
+      const now = performance.now();
+      if(now - lastImpact > 130){
+        lastImpact = now;
+        burst(loadX, loadY+5, 10, 'spark');
+        if(SAVE.settings.shake) shake = Math.max(shake, Math.min(6, impactSpd/45));
+        playTone(140+Math.random()*80, 0.12, 'square', Math.min(0.16, impactSpd/1000), -70);
+      }
+    }
+
+    // Settling & Win evaluation
+    const settled = vesselHit && Math.hypot(vx,vy) < 28 && Math.abs(angVel) < 0.3;
+    const vWalls = getVesselWalls();
+    const goalCX = (vWalls[0][0] + vWalls[vWalls.length-1][2]) / 2;
+    const loadInsideGoal = worldVertices().every(v=>
+      v.y >= Math.min(...vWalls.flatMap(w=>[w[1],w[3]]))-2 && v.y <= Math.max(...vWalls.flatMap(w=>[w[1],w[3]]))-6 &&
+      vWalls.every(([ax,ay,bx,by])=>{
+        let nx = -(by-ay), ny = bx-ax;
+        if(nx*(goalCX-ax) + ny*((Math.min(...vWalls.flatMap(w=>[w[1],w[3]]))+Math.max(...vWalls.flatMap(w=>[w[1],w[3]])))/2-ay) < 0){ nx=-nx; ny=-ny; }
+        return ((v.x-ax)*nx + (v.y-ay)*ny)/Math.hypot(nx,ny) >= 6.5;
+      })
+    );
+    if(!isSandbox){
+      goalHold=(!currentLevel.movable && hasLifted && !magOn && settled && loadInsideGoal)?goalHold+dt:0;
+      if(goalHold>0.65){triggerWin();return;}
+      if(!currentLevel.movable && hasLifted && !won){
+        dropTime += dt;
+        const still = Math.hypot(vx,vy)<22 && Math.abs(angVel)<0.3;
+        restTime = (still && (vesselHit || bottom>=419)) ? restTime+dt : 0;
+        if(restTime > 1.3) setMsg('Missed the basket? Pick the object up and try again.');
+      }
+    }
+  }
+
+  // Movable Body (Rolling Ball) Physics
+  if(currentLevel.movable && !won && !failed){
+    const c = Math.cos(loadAngle), sn = Math.sin(loadAngle);
+    const [bL, bR] = vesselBoundsX();
+    if(!ballLost){
+      const platVX = attached ? (loadX - oldPose.x)/Math.max(dt,0.001) : vx;
+      const accel = Math.max(-450, Math.min(450, (platVX - prevPlatVX)/Math.max(dt,0.001)));
+      prevPlatVX = platVX;
+      ballSpeed += ((gravity*245/470)*sn - 0.25*accel*c - (currentLevel.ballGrip||3.4)*ballSpeed)*dt;
+      ballU += ballSpeed * dt;
+      const lip=(currentLevel.trayHalf||82)-14, edge=(currentLevel.trayHalf||82)+9;
+      if(Math.abs(ballU)>lip && Math.abs(ballU)<edge){
+        const dir = Math.sign(ballU);
+        if(Math.abs(sn)<0.34 && ballSpeed*dir<48){ ballU=dir*lip; ballSpeed=-dir*Math.abs(ballSpeed)*0.18; }
+      }
+      if(Math.abs(ballU) > edge){
+        ballLost = true;
+        ballX = loadX + ballU*c - 10*sn; ballY = loadY + 5 + ballU*sn + 10*c;
+        ballVX = platVX + ballSpeed*c; ballVY = vy + ballSpeed*sn;
+        setMsg('Ball dropped! Watch where it lands.');
+      }
+    } else {
+      const prevX = ballX, prevY = ballY; const floorY=389+vesselOffsetY;
+      ballVY += gravity*dt; ballVX += windForce*0.45*dt; ballX += ballVX*dt; ballY += ballVY*dt;
+      if(prevY<=floorY-vesselDY*dt+1 && ballY>=floorY && ballX>=bL && ballX<=bR && ballVY>=vesselDY){ ballY=floorY; ballVY=vesselDY; ballVX=vesselDX+(ballVX-vesselDX)*0.35; }
+      if(ballY>=(currentLevel.top||325)+vesselOffsetY+9 && ballY<=398+vesselOffsetY){
+        if(prevX>=bL && ballX<bL){ ballX=bL; ballVX=Math.abs(ballVX)*0.25; }
+        if(prevX<=bR && ballX>bR){ ballX=bR; ballVX=-Math.abs(ballVX)*0.25; }
+      }
+      if(Math.abs(ballY-floorY)<.2 && ballX>=bL && ballX<=bR && Math.abs(ballVY-vesselDY)<1 && Math.abs(ballVX-vesselDX)<12 && hasLifted){
+        ballRest += dt;
+        if(ballRest > 0.65){ triggerWin(); return; }
+      } else ballRest = 0;
+      if(ballY>=411 || ballX<0 || ballX>W){
+        ballY = Math.min(ballY, 411);
+        triggerFail('Ball missed the delivery basket.');
+      }
+    }
+  }
+}
+
+/* ============================================================================
+   13. CANVAS RENDERER
+   ============================================================================ */
+function drawScene(dt){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  updateHum(magOn && !blackoutOff && !paused && !won && !failed, masterPower, magnets.length, attached);
+
+  ctx.save();
+  if(shake > 0.15 && SAVE.settings.shake){
+    ctx.translate((Math.random()-.5)*shake, (Math.random()-.5)*shake);
+    shake *= 0.88;
+  } else shake = 0;
+
+  const wTheme = (WORLDS[currentLevel.world] || WORLDS[0]).theme;
+  ctx.drawImage(getWorldBackdrop(wTheme), 0, 0, W, H);
+
+  // Wind streaks
+  if(windForce){
+    const t = performance.now()/1000;
+    ctx.strokeStyle = 'rgba(200,235,255,0.22)'; ctx.lineWidth = 1.5;
+    for(let i=0;i<10;i++){
+      const wx = ((t * windForce * 2.2 + i*110) % (W+100) + (W+100)) % (W+100) - 50;
+      const wy = 90 + (i*31)%290;
+      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + Math.sign(windForce)*45, wy); ctx.stroke();
+    }
+  }
+
+  if(currentLevel.relay){ctx.save();relayShelves.forEach(([a,y,b],i)=>{ctx.fillStyle=i===relayStage?"#d5a342":"#657889";ctx.fillRect(a,y-7,b-a,14);ctx.fillStyle="#fff";ctx.font="12px system-ui";ctx.fillText(`TRANSFER ${i+1}`,a+10,y+25);});relayRanges.forEach(([a,b],i)=>{ctx.fillStyle=i===relayStage?"#35bfae":"#526675";ctx.fillRect(a,61,b-a,5);ctx.fillText(`CRANE ${i+1}`,a,78);});ctx.restore();}
+  // Conveyor belt
+  if(currentLevel.conveyor){
+    const cv = currentLevel.conveyor;
+    ctx.fillStyle = '#243038'; ctx.fillRect(cv.x1, 414, cv.x2-cv.x1, 10);
+    ctx.fillStyle = '#ffbe5c';
+    const off = (simTime * cv.speed) % 24;
+    for(let x=cv.x1+off; x<cv.x2-4; x+=24) ctx.fillRect(x, 416, 10, 4);
+  }
+
+  // Ramps
+  if(currentLevel.ramps){
+    ctx.strokeStyle = '#7e93a3'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    currentLevel.ramps.forEach(([ax,ay,bx,by])=>{ ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); });
+  }
+
+  // Laser ceiling
+  if(currentLevel.ceilingY){
+    ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 3; ctx.setLineDash([8,6]);
+    ctx.beginPath(); ctx.moveTo(40, currentLevel.ceilingY); ctx.lineTo(W-40, currentLevel.ceilingY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ff8a8a'; ctx.font = 'bold 10px system-ui'; ctx.fillText('LASER CEILING — DO NOT CROSS', 50, currentLevel.ceilingY - 6);
+  }
+
+  // Vessel
+  drawVessel();
+
+  // Debris (Wood / Ice)
+  debrisBodies.forEach(d=>{
+    ctx.fillStyle = d.mat==='wood' ? '#8c5a32' : '#9ed8f5';
+    ctx.fillRect(d.x - d.w/2, d.y - d.h/2, d.w, d.h);
+    ctx.strokeStyle = '#2d1c0f'; ctx.lineWidth = 1.5; ctx.strokeRect(d.x - d.w/2, d.y - d.h/2, d.w, d.h);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(d.label || 'DEBRIS', d.x, d.y + 4);
+    ctx.textAlign = 'left';
+  });
+
+  // Gantry & Crane Rigging
+  drawGantryAndRigging();
+  if(hintCount>1 && !attached && !magOn){ctx.save();ctx.strokeStyle="#8dffac";ctx.lineWidth=2;ctx.setLineDash([4,3]);hintPlan().slots.slice(0,hintCount-1).forEach(x=>ctx.strokeRect(craneX+x-11,craneY+13,22,22));ctx.restore();}
+
+  // Object / Assembly
+  if(currentLevel.assembly){
+    bodies.forEach((b,i)=>{
+      ctx.fillStyle = i ? '#a6b9c9' : '#748c9f';
+      ctx.fillRect(b.x-34, b.y-23, 68, 46);
+      ctx.fillStyle = noiseSteel; ctx.fillRect(b.x-34, b.y-23, 68, 46);
+      ctx.strokeStyle = '#e6eef3'; ctx.lineWidth = 1.5; ctx.strokeRect(b.x-34, b.y-23, 68, 46);
+      ctx.fillStyle = '#182836'; ctx.font = 'bold 11px system-ui'; ctx.fillText((i?'B':'A')+' / 120 kg', b.x-28, b.y+4);
+    });
+    if(joined){
+      const mx = (bodies[0].x+bodies[1].x)/2, my = (bodies[0].y+bodies[1].y)/2;
+      joints.forEach(j=>{
+        ctx.fillStyle = '#c65f50'; ctx.fillRect(mx-10, my+j.y-5, 10, 10);
+        ctx.fillStyle = '#5186b3'; ctx.fillRect(mx, my+j.y-5, 10, 10);
+      });
+    }
+    detachedJoints.forEach(j=>{
+      ctx.fillStyle = '#c65f50'; ctx.fillRect(j.x-10, j.y-5, 10, 10);
+      ctx.fillStyle = '#5186b3'; ctx.fillRect(j.x, j.y-5, 10, 10);
+    });
+  } else {
+    drawCargo();
+  }
+
+  // Rolling Ball & Aim Guide
+  if(currentLevel.movable){
+    const c = Math.cos(loadAngle), sn = Math.sin(loadAngle);
+    const bx = ballLost ? ballX : loadX + ballU*c - 10*sn;
+    const by = ballLost ? ballY : loadY + 5 + ballU*sn + 10*c;
+    drawBall(bx, by);
+    if(SAVE.settings.aim && attached && !ballLost) drawAimGuide();
+  }
+
+  // Show Balance Point
+  if(SAVE.settings.com && !currentLevel.assembly){
+    const c = Math.cos(loadAngle), s = Math.sin(loadAngle);
+    const comX = loadX + (currentLevel.comOffsetX||0)*c;
+    const comY = loadY + 5 + (currentLevel.comOffsetX||0)*s;
+    ctx.strokeStyle = '#ffbe5c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(comX, comY, 6, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(comX-9,comY); ctx.lineTo(comX+9,comY); ctx.moveTo(comX,comY-9); ctx.lineTo(comX,comY+9); ctx.stroke();
+  }
+
+  // Force Vectors
+  if(SAVE.settings.vectors && !currentLevel.assembly){
+    ctx.strokeStyle = '#ff6b5a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(loadX, loadY+5); ctx.lineTo(loadX, loadY+5 + gravity*0.09); ctx.stroke();
+    if(attached){
+      ctx.strokeStyle = '#5eead0';
+      ctx.beginPath(); ctx.moveTo(loadX, loadY+5); ctx.lineTo(loadX, loadY+5 - 45); ctx.stroke();
+    }
+  }
+
+  // Ghost drag magnet
+  if(drag?.kind === 'new'){
+    const r = canvas.getBoundingClientRect();
+    const gx = (drag.clientX - r.left)*W/r.width, gy = (drag.clientY - r.top)*H/r.height;
+    if(gx>=0 && gx<=W && gy>=0 && gy<=H){
+      ctx.save(); ctx.globalAlpha = 0.85;
+      drawSingleMagnet(gx, gy-10, { type:drag.type, active:true, polarity:'N', power:100 });
+      ctx.restore();
+    }
+  }
+  if(drag?.kind === 'joint'){
+    ctx.fillStyle = '#c65f50'; ctx.fillRect(drag.p.x-10, drag.p.y-5, 10, 10);
+    ctx.fillStyle = '#5186b3'; ctx.fillRect(drag.p.x, drag.p.y-5, 10, 10);
+  }
+
+  // Particles
+  for(const p of fx){
+    p.t += dt;
+    p.vy += (p.k==='dust'?-20:p.k==='conf'?260:500)*dt;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    const f = Math.max(0, 1 - p.t/p.life);
+    ctx.fillStyle = p.c; ctx.globalAlpha = p.k==='dust' ? f*0.35 : f;
+    ctx.fillRect(p.x - p.s/2, p.y - p.s/2, p.s, p.s);
+  }
+  ctx.globalAlpha = 1;
+  fx = fx.filter(p=>p.t < p.life);
+
+  // Blackout dim overlay
+  if(blackoutOff){
+    ctx.fillStyle = 'rgba(0,5,15,0.45)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#ff6b5a'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('⚡ POWER BLACKOUT ⚡', W/2, 95); ctx.textAlign = 'left';
+  }
+
+  ctx.restore();
+}
+
+function drawVessel(){
+  const ws = getVesselWalls(), t = performance.now()/1000;
+  const pts = [[ws[0][0], ws[0][1]]]; ws.forEach(w=>pts.push([w[2],w[3]]));
+  const xs = pts.map(p=>p[0]), top = Math.min(ws[0][1], ws[ws.length-1][3]);
+  const cx = (Math.min(...xs)+Math.max(...xs))/2;
+  ctx.save();
+  ctx.beginPath(); pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath();
+  const g = ctx.createLinearGradient(0,top,0,410);
+  g.addColorStop(0,'rgba(94,234,208,0.04)'); g.addColorStop(1,`rgba(94,234,208,${0.25+0.07*Math.sin(t*2.4)})`);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#2a6a58'; ctx.lineWidth = 17;
+  ctx.beginPath(); ws.forEach(([ax,ay,bx,by])=>{ ctx.moveTo(ax,ay); ctx.lineTo(bx,by); }); ctx.stroke();
+  ctx.strokeStyle = '#44a38a'; ctx.lineWidth = 12; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#8cf5cf'; ctx.font = '14px system-ui';
+  ctx.fillText('▼', cx, top - 10);
+  ctx.font = '11px system-ui'; ctx.fillText('DELIVERY ZONE', cx, 452);
+  ctx.restore();
+}
+
+function drawGantryAndRigging(){
+  // Gantry posts & bridge
+  ctx.fillStyle = '#9e8853'; ctx.fillRect(22,38,16,382); ctx.fillRect(862,38,16,382);
+  ctx.fillStyle = '#c7ab67'; ctx.fillRect(22,38,856,18);
+  ctx.fillStyle = noiseSteel; ctx.fillRect(22,38,856,18);
+
+  // Trolley & cables
+  ctx.fillStyle = '#d9a94e'; ctx.fillRect(craneX-28, 28, 56, 30);
+  ctx.strokeStyle = '#d4dce1'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(craneX, 58); ctx.lineTo(craneX, craneY-28); ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(craneX, craneY-24); ctx.lineTo(craneX-72, craneY-7); ctx.moveTo(craneX, craneY-24); ctx.lineTo(craneX+72, craneY-7); ctx.stroke();
+
+  // Spreader beam
+  const bg = ctx.createLinearGradient(0,craneY-7,0,craneY+8);
+  bg.addColorStop(0,'#dbe4ea'); bg.addColorStop(1,'#6b7d89');
+  ctx.fillStyle = bg; ctx.fillRect(craneX-BEAM_HALF, craneY-7, BEAM_HALF*2, 14);
+  ctx.fillStyle = noiseSteel; ctx.fillRect(craneX-BEAM_HALF, craneY-7, BEAM_HALF*2, 14);
+
+  // Magnets on beam
+  magnets.forEach(m=> drawSingleMagnet(craneX + m.x, craneY + 13, m));
+}
+
+function drawSingleMagnet(mx, my, m){
+  const spec = MAGNET_TYPES[m.type] || MAGNET_TYPES.standard;
+  const w = spec.width, hw = w/2;
+  const activeNow = magOn && m.active && (!blackoutOff || m.type==='permanent');
+  const t = performance.now()/1000;
+
+  if(activeNow){
+    const r = 26 + 14*(masterPower/100);
+    const rg = ctx.createRadialGradient(mx, my+18, 2, mx, my+18, r);
+    rg.addColorStop(0, spec.color + '66'); rg.addColorStop(1, spec.color + '00');
+    ctx.fillStyle = rg; ctx.fillRect(mx-r, my+18-r, r*2, r*2);
+    ctx.save(); ctx.strokeStyle = spec.color; ctx.lineWidth = 1.3; ctx.setLineDash([3,4]); ctx.lineDashOffset = -t*28;
+    ctx.beginPath(); ctx.arc(mx, my+18, 15, 0.2, Math.PI-0.2); ctx.stroke(); ctx.restore();
+  }
+
+  ctx.fillStyle = m.active ? '#4d5f6e' : '#26313a';
+  ctx.fillRect(mx-hw, my-2, w, 9);
+  ctx.fillStyle = spec.color;
+  ctx.fillRect(mx-hw, my-2, w, 3);
+
+  const leftCol = (m.type==='reversible' && m.polarity==='S') ? '#4f8fc4' : '#d55e52';
+  const rightCol = (m.type==='reversible' && m.polarity==='S') ? '#d55e52' : '#4f8fc4';
+  ctx.fillStyle = leftCol; ctx.fillRect(mx-hw, my+7, hw, 12);
+  ctx.fillStyle = rightCol; ctx.fillRect(mx, my+7, hw, 12);
+
+  if(SAVE.settings.colorblind){
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 8px system-ui'; ctx.textAlign = 'center';
+    if(m.type==='reversible'){
+      ctx.fillText(m.polarity, mx, my+16);
+    } else {
+      ctx.fillText('N', mx-hw/2, my+16); ctx.fillText('S', mx+hw/2, my+16);
+    }
+    ctx.textAlign = 'left';
+  }
+}
+
+function drawCargo(){
+  ctx.save();
+  ctx.translate(loadX, loadY + 5);
+  ctx.rotate(loadAngle);
+  const verts = loadVertices();
+  const lg = ctx.createLinearGradient(0,-28,0,28);
+  if(currentLevel.cargoPolarity === 'N'){ lg.addColorStop(0,'#e87a70'); lg.addColorStop(1,'#8c2e26'); }
+  else if(currentLevel.cargoPolarity === 'S'){ lg.addColorStop(0,'#76b4e8'); lg.addColorStop(1,'#295985'); }
+  else if(currentLevel.fragile){ lg.addColorStop(0,'#f2d894'); lg.addColorStop(1,'#94722b'); }
+  else { lg.addColorStop(0,'#dbe5ea'); lg.addColorStop(0.5,'#93a5b3'); lg.addColorStop(1,'#4c5f6d'); }
+
+  if(currentLevel.movable){
+    ctx.fillStyle = lg;
+    const th=currentLevel.trayHalf||82; ctx.fillRect(-th,-28,2*th,9); ctx.fillRect(-th,19,2*th,9);
+    ctx.fillRect(-th,12,5,7); ctx.fillRect(th-5,12,5,7);
+    ctx.fillStyle = '#12212d'; ctx.fillRect(-th,-19,2*th,38);
+    ctx.fillStyle = 'rgba(94,234,208,0.35)'; ctx.fillRect(-1,-19,2,38);
+  } else {
+    ctx.beginPath(); verts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath();
+    ctx.fillStyle = lg; ctx.fill();
+    ctx.fillStyle = noiseSteel; ctx.fill();
+    ctx.strokeStyle = '#e6eef3'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+    const lbl = currentLevel.cargoPolarity ? `POLARITY [${currentLevel.cargoPolarity}] · ${currentLevel.mass} kg`
+      : currentLevel.fragile ? `FRAGILE · ${currentLevel.mass} kg` : `STEEL · ${currentLevel.mass} kg`;
+    ctx.fillText(lbl, 0, 4);
+    ctx.textAlign = 'left';
+  }
+  ctx.restore();
+}
+
+function drawBall(x, y){
+  if(ballLost){ trail.push({x,y}); if(trail.length>14) trail.shift(); ballSpin += ballVX/9/60; }
+  else { trail.length = 0; ballSpin = ballU/9; }
+  trail.forEach((q,i)=>{
+    ctx.globalAlpha = i/trail.length*0.35; ctx.fillStyle = '#ffd27a';
+    ctx.beginPath(); ctx.arc(q.x, q.y, 9*i/trail.length, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ballSpin + (ballLost?0:loadAngle));
+  const g = ctx.createRadialGradient(-3,-3,1,0,0,10);
+  g.addColorStop(0,'#fff4c8'); g.addColorStop(0.4,'#f0b94c'); g.addColorStop(1,'#9a6618');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,9,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#7a4d10'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-9,0); ctx.lineTo(9,0); ctx.stroke();
+  ctx.restore();
+}
+
+function drawAimGuide(){
+  const c = Math.cos(loadAngle), sn = Math.sin(loadAngle);
+  if(Math.abs(ballU) < 35 && Math.abs(ballSpeed) < 45) return;
+  const dir = Math.abs(ballSpeed)>10 ? Math.sign(ballSpeed) : (Math.sign(ballU)||1);
+  const edge=(currentLevel.trayHalf||82)+9; const d = edge - dir*ballU, v2 = ballSpeed*ballSpeed + 2*(gravity*245/470)*sn*dir*d;
+  if(v2 <= 0) return;
+  const v = Math.sqrt(v2)*dir;
+  let x = loadX + dir*edge*c - 10*sn, y = loadY + 5 + dir*edge*sn + 10*c;
+  let wx = vx + v*c, wy = vy + v*sn, hit = false;
+  const [bL, bR] = vesselBoundsX();
+  const pts = [[x,y]];
+  for(let k=0;k<80;k++){
+    wy += gravity*0.02; wx += windForce*0.45*0.02; x += wx*0.02; y += wy*0.02; pts.push([x,y]);
+    if(y >= 389+vesselOffsetY && wy > 0){ hit = x>=bL && x<=bR; break; }
+    if(x<0 || x>W || y>440) break;
+  }
+  ctx.save(); ctx.setLineDash([4,5]); ctx.lineWidth = 2; ctx.strokeStyle = hit ? '#7dffc0' : '#ffbe5c';
+  ctx.beginPath(); pts.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py)); ctx.stroke();
+  ctx.restore();
+}
+
+/* ============================================================================
+   14. MASTER ANIMATION LOOP
+   ============================================================================ */
+let lastTime = performance.now(), accumulator=0;
+const FIXED_DT=1/120;
+function loop(now){
+  const dt = Math.min(0.035, (now - lastTime) / 1000);
+  lastTime = now;
+  if(activeScreen === 'menuScreen'){
+    accumulator=0; updateHum(false,0,0,false);
+    drawMenuBg(now / 1000);
+  } else if(activeScreen === 'gameScreen'){
+    if(paused||won||failed) accumulator=0;
+    else {accumulator+=dt; while(accumulator>=FIXED_DT){stepPhysics(FIXED_DT);accumulator-=FIXED_DT;}}
+    drawScene(dt);
+    refreshGameUI();
+  }
+  requestAnimationFrame(loop);
+}
+
+// Initialize
+syncSettingsUI();
+refreshMenuUI();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
